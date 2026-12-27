@@ -5,6 +5,19 @@
 
 ---
 
+## [v1.0.2] - 2026-12-27 (Phase 2 Completion: CODE V KKT-DLS & Global Escape)
+### Added
+- **Phase 2 CODE V 최적화기 재현 (`src/optimizer/`)**:
+  - `codev_dls_repro.py`: SVD Range-Nullspace Exact Lagrange Multiplier KKT 풀이, Active-Set 부등식 제어, Adaptive Multiplicative Damping, IMP Step Optimization, Maratos 보정 및 Manifold Projection Polish
+  - `global_escape.py`: Isshiki Gaussian Escape Function 기반 다중 Basin 전역 탐색기
+  - `baselines.py`: 비교 벤치마크용 `Penalty-Adam`, `Penalty-L-BFGS-B`
+  - `tests/test_kkt_dls.py` (6개 추가 → 누적 `pytest` 15/15 PASS) 및 `src/phase2_benchmark_demo.py`
+### Verified
+- Detuned Cooke Triplet (`N=12`): RMS `509.58 → 19.36 um` (Global Escape `14.74 um`), `eq = 7.94e-10`, `ineq = 0.00`
+- Mobile 6P 10th-Order Even-Asphere (`N=54`): RMS `110.28 → 3.70 um` (Merit 1,399x 감소), `eq = 8.62e-11`, `ineq = 3.64e-13`
+
+---
+
 ## [v1.0.1] - 2026-12-27 (Phase 1 Completion & Daily Sync Setup)
 ### Added
 - **일자별 동기화 체계**: [AGENTS.md](../AGENTS.md), [docs/daily/2026-12-27.md](./daily/2026-12-27.md), [docs/daily/daily_2026-12-27.html](./daily/daily_2026-12-27.html)

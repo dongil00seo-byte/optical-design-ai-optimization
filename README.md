@@ -14,11 +14,13 @@
 - `assets/`: 6P 스마트폰 카메라 렌즈 기반 AI-광학 통합 최적화 컨셉 일러스트
 - `src/`: Python 광학 엔진 및 자동화 스크립트
   - `src/raytracer/`: **Phase 1 미분 가능 광학 엔진** (`DualArray` float64 AD, `.seq` 파서, 구면/비구면 3D 광선추적기, TRA/OPD Merit & 물리 제약 야코비안)
+  - `src/optimizer/`: **Phase 2 CODE V 최적화기 재현** (`CodeVDLSOptimizer` KKT-DLS + Active-Set + IMP, `GlobalEscapeOptimizer` Isshiki 탐색, Penalty-Adam/L-BFGS-B 베이스라인)
   - `src/phase1_benchmark_demo.py`: Cooke Triplet & 6P 10차 비구면 렌즈 정밀도/속도 벤치마크 데모
+  - `src/phase2_benchmark_demo.py`: CODE V KKT-DLS vs. L-BFGS-B vs. Adam 및 Global Escape 비교 벤치마크
   - `optical_integrator.py`: CODE V, RSoft, LightTools COM 객체 연결 및 워크플로우 제어
   - `mtf_psf_analyzer.py`: MTF / PSF 계산 명령 실행 및 결과 파싱 템플릿
   - `dls_vs_adam_demo.py`: Rosenbrock 협곡 함수를 활용한 DLS(Gauss-Newton + Damping) vs. Adam 수렴 경로 비교 데모
-- `tests/`: Phase 1 단위 테스트 및 야코비안 검증 스위트 (`pytest`)
+- `tests/`: Phase 1 & Phase 2 단위·통합 검증 스위트 (`pytest`, 15/15 PASS)
 
 ## ⚙️ 실행 환경 구성
 ```bash

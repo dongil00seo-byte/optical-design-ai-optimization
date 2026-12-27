@@ -28,10 +28,10 @@
         <div class="badge-row">
           <span class="badge primary">Daily Sync Log</span>
           <span class="badge accent">Date: 2026-12-27</span>
-          <span class="badge">Phase 0 &amp; Phase 1 Completed</span>
+          <span class="badge">Phase 0 · Phase 1 · Phase 2 Completed</span>
         </div>
         <h1>2026-12-27 일일 동기화 리포트 (PC ↔ 모바일 공유)</h1>
-        <p>버전 관리 문서 체계(<code>v1.0.0</code>) 구축, 크로스 플랫폼 환경 정비, 그리고 <strong>Phase 1 미분 가능 광학 엔진(<code>src/raytracer/</code>)</strong> 구현 및 정밀도 검증을 완료했습니다.</p>
+        <p>버전 관리 문서 체계(<code>v1.0.0</code>) 구축, <strong>Phase 1 미분 가능 광학 엔진(<code>src/raytracer/</code>)</strong>, 그리고 <strong>Phase 2 CODE V 스타일 KKT-DLS &amp; Global Escape 최적화기(<code>src/optimizer/</code>)</strong> 구현 및 비교 벤치마크 검증을 완료했습니다.</p>
       </section>
 
       <section class="card">
@@ -40,11 +40,13 @@
           <li><strong>Phase 0 완료:</strong> PRD·로드맵·논의 기록 <code>v1.0.0</code> HTML/Markdown 구축 및 GitHub <code>main</code> 푸시.</li>
           <li><strong>PC ↔ 모바일 환경 통일:</strong> <code>requirements.txt</code> 내 <code>pywin32</code> Windows 조건부 분리, <code>AGENTS.md</code> 일일 동기화·불변 버전 규칙 수립.</li>
           <li><strong>Phase 1 완료:</strong> <code>float64</code> 벡터화 Forward-Mode AD(<code>DualArray</code>) + Exact Implicit Function Theorem(IFT) 기반 구면/10차 비구면 순차 광선추적기, CODE V <code>.seq</code> 파서/라이터, TRA/OPD Merit 및 물리 제약 야코비안 엔진 구현.</li>
+          <li><strong>Phase 2 완료:</strong> SVD Range-Nullspace Exact Lagrange Multiplier KKT-DLS(<code>codev_dls_repro.py</code>), Active-Set 부등식 제어, Maratos 효과 보정 + Manifold Projection Polish, Isshiki Global Escape 탐색기(<code>global_escape.py</code>), Penalty-Adam/L-BFGS-B 베이스라인(<code>baselines.py</code>) 구현.</li>
         </ul>
       </section>
 
       <section class="card">
-        <h2>2. Phase 1 검증 결과 (<code>pytest</code> 9/9 PASSED)</h2>
+        <h2>2. Phase 1 &amp; Phase 2 검증 결과 (<code>pytest</code> 15/15 PASSED)</h2>
+        <h3>Phase 1 — 야코비안 정밀도 및 가속</h3>
         <table>
           <thead>
             <tr>
@@ -75,15 +77,78 @@
             </tr>
           </tbody>
         </table>
+
+        <h3>Phase 2 — CODE V KKT-DLS vs. L-BFGS-B vs. Adam 벤치마크</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>벤치마크 렌즈</th>
+              <th>최적화기</th>
+              <th>스텝 / 시간</th>
+              <th>Final Merit</th>
+              <th>Mean RMS Spot</th>
+              <th>제약 오차 (Eq / Ineq)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td rowspan="3"><strong>Detuned Cooke Triplet</strong><br />(N=12, 초기 509.58 um)</td>
+              <td><strong>CODE V KKT-DLS</strong></td>
+              <td>35 / 0.77s</td>
+              <td><span class="badge accent">2.342e-04 (558x↓)</span></td>
+              <td><strong>19.36 um</strong></td>
+              <td>7.94e-10 / 0.00</td>
+            </tr>
+            <tr>
+              <td>Penalty-L-BFGS-B</td>
+              <td>60 / 1.06s</td>
+              <td>4.718e-03</td>
+              <td>85.40 um</td>
+              <td>7.20e-04 / 0.00</td>
+            </tr>
+            <tr>
+              <td>Penalty-Adam</td>
+              <td>100 / 0.87s</td>
+              <td>1.514e-02</td>
+              <td>143.67 um</td>
+              <td>2.87e-02 / 5.26e-02</td>
+            </tr>
+            <tr>
+              <td rowspan="3"><strong>Mobile 6P Even-Asphere</strong><br />(N=54, 초기 110.28 um)</td>
+              <td><strong>CODE V KKT-DLS</strong></td>
+              <td>35 / 1.89s</td>
+              <td><span class="badge accent">7.507e-06 (1,399x↓)</span></td>
+              <td><strong>3.70 um</strong></td>
+              <td>8.62e-11 / 3.64e-13</td>
+            </tr>
+            <tr>
+              <td>Penalty-L-BFGS-B</td>
+              <td>60 / 4.12s</td>
+              <td>5.564e-04</td>
+              <td>31.87 um</td>
+              <td>2.31e-03 / 0.00</td>
+            </tr>
+            <tr>
+              <td>Penalty-Adam</td>
+              <td>100 / 2.95s</td>
+              <td>1.586e-03</td>
+              <td>51.81 um</td>
+              <td>2.60e-04 / 0.00</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="callout">
+          <strong>Global Escape 성과:</strong> Detuned Cooke Triplet에서 1.65초 만에 4개 고유 Feasible Basin을 발견했으며, 초기 국소 최적해(<code>20.19 um</code>)를 <strong><code>14.74 ~ 14.90 um</code></strong> (<code>eq = 9.12e-12</code>)까지 추가 개선했습니다.
+        </div>
       </section>
 
       <section class="card">
         <h2>3. 모바일 Antigravity에서 바로 이어하기</h2>
         <pre><code>pip install -r requirements.txt
 python -m pytest -v
-python -m src.phase1_benchmark_demo</code></pre>
+python -m src.phase2_benchmark_demo</code></pre>
         <div class="callout">
-          <strong>다음 세션 추천 작업:</strong> <strong>Phase 2</strong> (<code>src/optimizer/codev_dls_repro.py</code> — Exact Lagrange Multiplier KKT-DLS + Active-Set + Adaptive Multiplicative Damping + IMP Line Search) 구현. PC 없이 모바일 Remote Agents에서도 즉시 진행할 수 있습니다.
+          <strong>다음 세션 추천 작업:</strong> <strong>Phase 3</strong> (Windows CODE V COM <code>MXC 1</code> 궤적 로거 <code>codev_trajectory_logger.py</code> + 역최적화 <code>damping_identifier.py</code>) 또는 모바일에서 바로 착수 가능한 <strong>Phase 4</strong> (<code>l2o_damping_net.py</code> Neural Damping 프로토타입).
         </div>
       </section>
 
