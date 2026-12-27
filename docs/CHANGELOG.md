@@ -5,6 +5,24 @@
 
 ---
 
+## [v1.1.0] - 2026-12-27 (Phase 3 Completion: Reverse Engineering & System ID)
+### Added
+- **Phase 3 CODE V 역공학 & System ID (`src/reverse_engineering/`)**:
+  - `trajectory_schema.py`: CODE V COM·합성 오라클 공용 JSON 궤적 스키마
+  - `codev_trajectory_logger.py`: Windows CODE V COM 1-Cycle(`AUT; MXC 1; GO`) 프로버 (lazy `win32com` 격리)
+  - `synthetic_oracle.py`: 숨겨진 변수군 가중치·적응형 감쇠·Active-Set 규칙 검증 오라클 + 3종 표준 궤적 데이터셋(`data/trajectories/*.json`)
+  - `damping_identifier.py`: 역최적화 기반 $(\hat{\lambda}_t, \hat{\alpha}_t, \hat{D}_{\text{group}}, \hat{\mathcal{A}}_t)$ 식별기 및 경험적 가속 법칙 분석
+  - `tests/test_reverse_engineering.py` (6개 추가 → 누적 `pytest` 21/21 PASS) 및 `src/phase3_reverse_engineering_demo.py`
+  - 분석 리포트 아카이브 `data/reports/id_report_*.json`
+- **불변 버전 문서 `v1.1.0` 발행**:
+  - [PRD_v1.1.0.md](./prd/PRD_v1.1.0.md), [PRD_v1.1.0.html](./prd/PRD_v1.1.0.html), [discussion_v1.1.0.html](./discussions/discussion_v1.1.0.html) (기존 `v1.0.0` 보존)
+### Verified
+- Regime A (Cooke 등식): 코사인 유사도 **`1.000000`**, `w_thickness = 2.00` (true `2.00`), λ 중앙 오차 `0.00%`
+- Regime B (Cooke Active-Set): 코사인 유사도 **`0.999395`**, `w_thickness = 2.50` (true `2.50`), λ 중앙 오차 `0.00%`
+- Regime C (Mobile 6P 54변수): 코사인 유사도 **`0.997498`**, 4개 변수군 가중치 `1.00 / 2.50 / 4.00 / 9.00` 정확 복원
+
+---
+
 ## [v1.0.2] - 2026-12-27 (Phase 2 Completion: CODE V KKT-DLS & Global Escape)
 ### Added
 - **Phase 2 CODE V 최적화기 재현 (`src/optimizer/`)**:

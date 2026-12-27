@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>논의 기록 v1.1.0 — Phase 1–3 구현·역공학 실험 결과 및 Phase 4 설계</title>
+  <link rel="stylesheet" href="../assets/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span>Optical Design AI Optimization</span>
+        <span class="badge primary">Discussion v1.1.0</span>
+      </div>
+      <nav class="nav-links">
+        <a href="../index.html">문서 허브</a>
+        <a href="../prd/PRD_v1.1.0.html">PRD v1.1.0</a>
+        <a href="../roadmap/ROADMAP_v1.0.0.html">개발 로드맵</a>
+        <a href="./discussion_v1.1.0.html" class="active">논의 기록 v1.1.0</a>
+        <a href="./discussion_v1.0.0.html">v1.0.0 (보존)</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <h3>v1.1.0 목차</h3>
+      <ul class="toc">
+        <li><a href="#summary">1. 핵심 기술 인사이트 요약</a></li>
+        <li><a href="#p1-finding">2. Phase 1: AD+IFT vs. FD</a></li>
+        <li><a href="#p2-finding">3. Phase 2: Maratos 효과 해결</a></li>
+        <li><a href="#p3-finding">4. Phase 3: 역공학 복원 결과</a></li>
+        <li><a href="#next">5. Phase 4 착수 합의안</a></li>
+      </ul>
+    </aside>
+
+    <main class="main">
+      <section class="hero">
+        <div class="badge-row">
+          <span class="badge primary">Discussion v1.1.0</span>
+          <span class="badge accent">Phase 1–3 Technical Review</span>
+          <span class="badge">Date: 2026-12-27</span>
+        </div>
+        <h1>2차 기술 리뷰 기록: Phase 1~3 실증 결과 및 역공학 핵심 발견</h1>
+        <p>Phase 1 미분 광학 엔진, Phase 2 KKT-DLS 재현, Phase 3 블랙박스 역공학 구현 과정에서 발견한 수치 최적화 인사이트와 검증 지표를 정리한 <code>v1.1.0</code> 아카이브입니다.</p>
+      </section>
+
+      <section class="card" id="summary">
+        <h2>1. 핵심 기술 인사이트 요약</h2>
+        <div class="callout">
+          <strong>3대 핵심 실증:</strong>
+          (1) 10차 비구면(<code>A10 ~ 10⁻⁷</code>)에서 Forward-Mode AD + IFT가 유한차분(FD)의 수치 소거 오차를 완전히 제거하면서 <strong>9.12배 가속</strong>을 달성함.
+          (2) Constrained KKT-DLS에서 <strong>Maratos 효과</strong>를 $|\mu|$ 연동 적응형 L1 페널티 + SVD 제약 다양체 투영으로 해결해 6P 렌즈 RMS를 <code>110.3 → 3.70 um</code>까지 낮춤.
+          (3) 54변수 10차 비구면 궤적만으로 숨겨진 4개 변수군 감쇠 가중치(<code>1.00 / 2.50 / 4.00 / 9.00</code>)를 소수점 둘째 자리까지 블라인드 복원함(코사인 유사도 <strong>0.9975~1.0000</strong>).
+        </div>
+      </section>
+
+      <section class="card" id="p1-finding">
+        <h2>2. Phase 1 발견: 10차 비구면에서 AD+IFT의 압도적 우위</h2>
+        <ul>
+          <li>광학 최적화는 잔차 차원(M=342+)이 변수 차원(N=12~54)보다 훨씬 크므로 Reverse-Mode보다 <strong>Forward-Mode AD(<code>DualArray</code>)</strong>가 구조적으로 유리함.</li>
+          <li>비구면 교점 Newton-Raphson 루프를 unroll하지 않고 수렴 해 <code>t*</code>에 <strong>Implicit Function Theorem(IFT) 1스텝</strong>만 적용해 기계 정밀도(<code>~1e-9</code> vs. FD)와 고속 연산(Cooke 14.9 ms, 6P 57.6 ms)을 동시에 달성.</li>
+          <li>실제로 <code>A10 = 2e-7</code>에 대해 단순 상대 스텝 FD(<code>h = 2e-12</code>)는 5자리 정밀도가 붕괴했으나, IFT AD는 스텝 튜닝 없이 전 54개 변수에서 <code>&lt; 1.07e-09</code> 오차를 유지.</li>
+        </ul>
+      </section>
+
+      <section class="card" id="p2-finding">
+        <h2>3. Phase 2 발견: Maratos 효과 규명 및 SVD 다양체 투영</h2>
+        <ul>
+          <li>초기 실험에서 고정 L1 페널티(<code>rho = 10.0</code>)가 실제 라그랑주 승수(<code>|μ| ≈ 1.87e-4</code>)보다 5만 배 커서, 비선형 EFL 제약 곡면의 2차 곡률 잔차 때문에 큰 Gauss-Newton 스텝이 기각되는 <strong>Maratos 효과</strong>가 발생(Cooke 31.42 um 정체).</li>
+          <li><code>rho</code>를 <code>max(2.5*|μ|, min_rho)</code>로 적응형 완화하고 종료 시 최소 노름 SVD 제약 다양체 투영을 결합하자 Cooke Triplet <code>19.36 um</code>(Global Escape <code>14.74 um</code>), Mobile 6P <strong><code>3.70 um</code></strong> (<code>eq = 8.62e-11</code>)로 도약함.</li>
+          <li>동일 AD 야코비안을 쓴 Penalty-L-BFGS-B 대비 74배, Penalty-Adam 대비 211배 낮은 Merit Function을 달성해 왜 CODE V가 Exact Lagrange Multiplier KKT-DLS를 쓰는지 정량 입증함.</li>
+        </ul>
+      </section>
+
+      <section class="card" id="p3-finding">
+        <h2>4. Phase 3 발견: 3대 통제 역공학 실험 결과</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>실험 레짐</th>
+              <th>변수 수 (N)</th>
+              <th>코사인 유사도 (목표 ≥ 0.95)</th>
+              <th>Step Error 개선 (균일 → 식별)</th>
+              <th>복원된 변수군 가중치 (실제값)</th>
+              <th>λ 중앙 오차 / 가속비</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Regime A</strong><br />Cooke 등식 제약</td>
+              <td>12</td>
+              <td><span class="badge accent">1.000000</span></td>
+              <td><code>1.49e-1 → 1.12e-5</code></td>
+              <td>curv 1.00, <strong>thick 2.00</strong> (2.00)</td>
+              <td>0.00% / 0.450</td>
+            </tr>
+            <tr>
+              <td><strong>Regime B</strong><br />Cooke Active-Set 충돌</td>
+              <td>12</td>
+              <td><span class="badge accent">0.999395</span></td>
+              <td><code>2.35e-1 → 1.24e-2</code></td>
+              <td>curv 1.00, <strong>thick 2.50</strong> (2.50)</td>
+              <td>0.00% / 0.450</td>
+            </tr>
+            <tr>
+              <td><strong>Regime C</strong><br />Mobile 6P 10차 비구면</td>
+              <td>54</td>
+              <td><span class="badge accent">0.997498</span></td>
+              <td><code>5.35e-1 → 4.68e-2</code></td>
+              <td>curv 1.00, <strong>thick 2.50</strong> (2.50),<br /><strong>asp_lo 4.00</strong> (4.00), <strong>asp_hi 9.00</strong> (9.00)</td>
+              <td>1.25% / 0.450</td>
+            </tr>
+          </tbody>
+        </table>
+        <p><strong>구현 교훈:</strong> SciPy <code>Nelder-Mead</code>에 <code>x0=0</code>을 넘기면 기본 심플렉스 폭이 <code>0.00025</code>로 축소되어 조기 종료되는 문제가 있었으며, 명시적 로그 공간 심플렉스(폭 1.0) + 비활성 부등식 정제(<code>_refine_active_sets</code>) 도입 후 전 레짐에서 <code>0.9975~1.0000</code> 복원을 달성했습니다.</p>
+      </section>
+
+      <section class="card" id="next">
+        <h2>5. 다음 단계 합의안 (Phase 4 진입)</h2>
+        <ul>
+          <li><strong>Phase 4-A (우선):</strong> Phase 3에서 규명한 변수군 차등 감쇠를 신경망/메타학습으로 일반화한 <strong>L2O Neural Damping &amp; Preconditioner</strong> 구현 (6P 비구면 렌즈 수렴 사이클 ≥ 30% 단축 목표).</li>
+          <li><strong>Phase 4-B:</strong> 조건부 생성형 초기 구조 제안기(<code>starting_point_gen.py</code>) + KKT-DLS 하이브리드 전역 탐색.</li>
+          <li><strong>Phase 4-C:</strong> Phase 1 <code>opd_waves</code> 기반 Differentiable FFT PSF/MTF 직접 최적화 및 RSoft/LightTools Surrogate 연동.</li>
+          <li><strong>병행 (Windows CODE V PC):</strong> <code>codev_trajectory_logger.py</code>로 실제 CODE V <code>MXC 1</code> 궤적을 수집해 <code>data/trajectories/</code>에 커밋.</li>
+        </ul>
+      </section>
+
+      <footer class="footer">
+        <span>Optical Design AI Optimization · Discussion v1.1.0</span>
+        <span><a href="../index.html">← 전체 문서 이력 허브로 돌아가기</a></span>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>

@@ -14,4 +14,5 @@
 
 | 버전 | 일자 | 상태 | 주요 변경 내역 | 파일 링크 |
 | :--- | :--- | :--- | :--- | :--- |
-| **`v1.0.0`** | 2026-12-27 | **Active (Baseline)** | 초기 PRD 작성: CODE V 역공학(System ID), PyTorch `float64` 미분 광선추적기, KKT-DLS 재현, ML/DL(L2O·생성형·Surrogate) 개선 요구사항, KPI 및 모바일/클라우드 분리 아키텍처 정의 | [PRD_v1.0.0.md](./PRD_v1.0.0.md) · [PRD_v1.0.0.html](./PRD_v1.0.0.html) |
+| **`v1.1.0`** | 2026-12-27 | **Active (Latest)** | Phase 1–3 실측 결과 반영: Forward-Mode AD+IFT 코어 확정, SVD KKT-DLS Maratos 보정 명문화, 3대 역공학 실험(코사인 `0.9975~1.0000`, 4개 변수군 가중치 정확 복원) 반영 및 Phase 4 L2O 스펙 구체화 | [PRD_v1.1.0.md](./PRD_v1.1.0.md) · [PRD_v1.1.0.html](./PRD_v1.1.0.html) |
+| `v1.0.0` | 2026-12-27 | Archived (Baseline) | 초기 PRD 작성: CODE V 역공학(System ID), 미분 광선추적기, KKT-DLS 재현, ML/DL 개선 요구사항, KPI 및 모바일/클라우드 분리 아키텍처 정의 | [PRD_v1.0.0.md](./PRD_v1.0.0.md) · [PRD_v1.0.0.html](./PRD_v1.0.0.html) |

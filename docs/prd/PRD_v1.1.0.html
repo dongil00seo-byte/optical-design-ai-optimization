@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PRD v1.1.0 — CODE V 역공학 및 AI/ML 광학 최적화 엔진</title>
+  <link rel="stylesheet" href="../assets/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span>Optical Design AI Optimization</span>
+        <span class="badge primary">PRD v1.1.0</span>
+      </div>
+      <nav class="nav-links">
+        <a href="../index.html">문서 허브</a>
+        <a href="./PRD_v1.1.0.html" class="active">PRD v1.1.0</a>
+        <a href="./PRD_v1.0.0.html">PRD v1.0.0 (보존)</a>
+        <a href="../roadmap/ROADMAP_v1.0.0.html">개발 로드맵</a>
+        <a href="../discussions/discussion_v1.1.0.html">논의 기록 v1.1.0</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <h3>PRD v1.1.0 목차</h3>
+      <ul class="toc">
+        <li><a href="#delta">1. v1.0.0 → v1.1.0 개정 내역</a></li>
+        <li><a href="#status">2. Phase 1~3 검증 현황</a></li>
+        <li><a href="#phase4-spec">3. Phase 4 AI/ML 상세 스펙</a></li>
+        <li><a href="#live-flow">4. 실 CODE V ↔ 모바일 연동</a></li>
+        <li><a href="#history">5. PRD 버전 이력</a></li>
+      </ul>
+    </aside>
+
+    <main class="main">
+      <section class="hero">
+        <div class="badge-row">
+          <span class="badge primary">PRD v1.1.0</span>
+          <span class="badge accent">Status: Active (Phase 1–3 Verified)</span>
+          <span class="badge">Date: 2026-12-27</span>
+          <span class="badge">Previous: v1.0.0</span>
+        </div>
+        <h1>CODE V 역공학 및 AI/ML 광학 최적화 엔진 PRD (v1.1.0)</h1>
+        <p>Phase 1(미분 광학 엔진), Phase 2(CODE V KKT-DLS &amp; Global Escape), Phase 3(역최적화 System ID)의 실측 검증 결과를 반영하고, Phase 4 ML/DL 성능 개선 스펙을 구체화한 개정판입니다.</p>
+      </section>
+
+      <section class="card" id="delta">
+        <h2>1. v1.0.0 → v1.1.0 주요 개정 내역</h2>
+        <div class="grid-2">
+          <div class="mini-card">
+            <h4>1) Forward-Mode AD + IFT 코어 확정</h4>
+            <p>광학 설계의 <code>M ≫ N</code> 구조에 최적화된 순수 NumPy <code>float64</code> <code>DualArray</code> + 비구면 Exact IFT 미분 채택. 54변수 10차 비구면 기준 FD 대비 <strong>9.12배 가속</strong> 및 오차 <code>1.298e-09</code> 입증.</p>
+          </div>
+          <div class="mini-card">
+            <h4>2) SVD KKT-DLS &amp; Maratos 보정 명문화</h4>
+            <p>중복 제약에 강건한 SVD Range-Nullspace 풀이, <code>|μ|</code> 연동 적응형 L1 페널티, 최종 제약 다양체 투영 보정(Manifold Projection Polish)을 표준 스펙으로 확정.</p>
+          </div>
+          <div class="mini-card">
+            <h4>3) 다중 변수군 System ID 확장</h4>
+            <p>스칼라 λₜ 외에 <strong>변수군별 차등 감쇠 가중치(곡률·두께·저차/고차 비구면)</strong>, Step-Halving(αₜ), Active-Set 역추정 정제, 경험적 가속 법칙 식별 기능 반영.</p>
+          </div>
+          <div class="mini-card">
+            <h4>4) PC ↔ 모바일 일일 동기화 프로토콜</h4>
+            <p><code>AGENTS.md</code> 규칙 및 <code>docs/daily/YYYY-MM-DD</code> 로그, Windows COM 격리를 통해 PC와 모바일 Remote Agents 간 무중단 연속 작업 보장.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="card" id="status">
+        <h2>2. Phase 1 ~ Phase 3 KPI 검증 현황 (<code>pytest</code> 21/21 PASSED)</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Phase</th>
+              <th>핵심 모듈</th>
+              <th>PRD 통과 기준</th>
+              <th>실측 결과 (v1.1.0)</th>
+              <th>판정</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Phase 1</strong></td>
+              <td><code>src/raytracer/</code></td>
+              <td>AD vs. FD 야코비안 오차 &lt; 10⁻⁸</td>
+              <td>Cooke <code>6.16e-10</code> / 6P(54변수) <code>1.30e-09</code> (9.12x 가속)</td>
+              <td><span class="badge accent">PASS</span></td>
+            </tr>
+            <tr>
+              <td><strong>Phase 2</strong></td>
+              <td><code>src/optimizer/</code></td>
+              <td>제약 오차 &lt; 10⁻⁵, 베이스라인 우위</td>
+              <td>6P RMS <code>110.3 → 3.70 um</code> (<code>eq=8.6e-11</code>, L-BFGS 대비 74x↑)</td>
+              <td><span class="badge accent">PASS</span></td>
+            </tr>
+            <tr>
+              <td><strong>Phase 3</strong></td>
+              <td><code>src/reverse_engineering/</code></td>
+              <td>스텝 방향 코사인 유사도 ≥ 0.95</td>
+              <td>Regime A <code>1.0000</code> · B <code>0.9994</code> · C <code>0.9975</code> (가중치 정확 복원)</td>
+              <td><span class="badge accent">PASS</span></td>
+            </tr>
+            <tr>
+              <td><strong>Phase 4</strong></td>
+              <td><code>src/ml_optimizer/</code></td>
+              <td>6P 목표 Merit 도달 사이클 ≥ 30% 단축</td>
+              <td>Phase 3 궤적 기반 L2O · 생성형 · MTF Surrogate 착수 예정</td>
+              <td><span class="badge">NEXT</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="card" id="phase4-spec">
+        <h2>3. Phase 4 (ML/DL 성능 개선) 구체화 요구사항</h2>
+        <ul>
+          <li><strong>FR-4.1 (L2O Neural Damping / Preconditioner):</strong> <code>JₛᵀJₛ</code> 특이값 스펙트럼·조건수·변수군별 gradient norm·이전 gain ratio ρₜ₋₁을 입력받아 변수별 최적 감쇠 벡터 <strong>λₜ ∈ ℝ₊ᴺ</strong> 및 저랭크 비대각 보정을 예측. Phase 2/3 궤적 모방 학습 → Unrolled 수렴 가속 미세조정.</li>
+          <li><strong>FR-4.2 (생성형 초기 구조 제안기):</strong> 목표 스펙(EFL, F/#, HFOV, TTL) 조건 하에 유망 초기 렌즈 처방을 생성(CVAE / Surrogate-Guided Sampling)하고 물리 투영 + Phase 2 KKT-DLS 정밀 수렴을 자동 연결.</li>
+          <li><strong>FR-4.3 (Differentiable FFT PSF/MTF &amp; 멀티피직스 Surrogate):</strong> Phase 1의 미분 가능 <code>opd_waves</code>에서 동공 함수 FFT로 미분 가능 PSF/MTF를 직접 최적화하고 RSoft/LightTools Surrogate를 통합.</li>
+        </ul>
+      </section>
+
+      <section class="card" id="live-flow">
+        <h2>4. 실 CODE V PC ↔ 모바일 데이터 연동 워크플로우</h2>
+        <pre><code># 1) Windows CODE V PC에서 실제 1-Cycle 궤적 수집 후 GitHub push
+python -m src.reverse_engineering.codev_trajectory_logger --preset cooke --cycles 20 --out data/trajectories/cooke_codev_live.json
+
+# 2) 모바일 Antigravity / PC 어디서나 동일 식별기로 내부 감쇠·변수군 가중치 역추정
+python -m src.phase3_reverse_engineering_demo</code></pre>
+      </section>
+
+      <section class="card" id="history">
+        <h2>5. PRD 버전 이력</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>버전</th>
+              <th>날짜</th>
+              <th>주요 변경 사항</th>
+              <th>링크</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="badge primary">v1.1.0</span></td>
+              <td>2026-12-27</td>
+              <td>Phase 1~3 실측 결과(Forward-Mode AD+IFT, SVD KKT-DLS Maratos 보정, 3대 역공학 코사인 0.9975~1.0000) 반영 및 Phase 4 L2O 스펙 구체화</td>
+              <td><a href="./PRD_v1.1.0.html">HTML</a> · <a href="./PRD_v1.1.0.md">MD</a></td>
+            </tr>
+            <tr>
+              <td><span class="badge">v1.0.0</span></td>
+              <td>2026-12-27</td>
+              <td>초기 PRD 제정 (Baseline)</td>
+              <td><a href="./PRD_v1.0.0.html">HTML</a> · <a href="./PRD_v1.0.0.md">MD</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <footer class="footer">
+        <span>Optical Design AI Optimization · PRD v1.1.0</span>
+        <span><a href="../index.html">← 전체 문서 이력 허브로 돌아가기</a></span>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>

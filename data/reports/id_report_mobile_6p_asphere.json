@@ -1,0 +1,303 @@
+{
+  "lens_name": "Mobile_6P_Asphere_F2",
+  "source": "synthetic_oracle",
+  "n_variables": 54,
+  "n_steps_analyzed": 15,
+  "mean_cosine_scaled": 0.9974984921438955,
+  "median_cosine_scaled": 0.9995278249289036,
+  "min_cosine_scaled": 0.9853888520918174,
+  "mean_cosine_raw": 0.9958930762524828,
+  "mean_relative_error": 0.0468037296360208,
+  "step_halving_cycles": 6,
+  "estimated_accel_lambda_ratio": 0.44999241584746863,
+  "estimated_brake_lambda_ratio": 4.1682872067698025,
+  "group_scaling": {
+    "weights_by_group": {
+      "curvature": 1.0,
+      "asphere_high": 9.003619337015774,
+      "asphere_low": 3.9989864787141483,
+      "thickness": 2.499711115862641
+    },
+    "before_mean_rel_error": 0.535465961950197,
+    "after_mean_rel_error": 0.0468037296360208,
+    "before_mean_cosine": 0.841354655986715,
+    "after_mean_cosine": 0.9974984921438955
+  },
+  "steps": [
+    {
+      "cycle": 1,
+      "lambda_hat": 0.14812802159468294,
+      "alpha_hat": 1.0,
+      "cosine_similarity_scaled": 0.997090258649606,
+      "cosine_similarity_raw": 0.9991340773538663,
+      "relative_step_error": 0.0768052405163531,
+      "predicted_gain_ratio": 0.9830519402391197,
+      "inferred_active_constraints": [
+        "EFL_eq",
+        "ET_min_S9"
+      ],
+      "estimated_multipliers": {
+        "EFL_eq": -0.00019156526389225629,
+        "ET_min_S9": 0.0009885444798836654
+      }
+    },
+    {
+      "cycle": 2,
+      "lambda_hat": 0.06750548252146445,
+      "alpha_hat": 1.0,
+      "cosine_similarity_scaled": 0.9999999908550005,
+      "cosine_similarity_raw": 0.9999999998082535,
+      "relative_step_error": 0.00013544495399865327,
+      "predicted_gain_ratio": 0.9674604620396777,
+      "inferred_active_constraints": [
+        "EFL_eq",
+        "ET_min_S9"
+      ],
+      "estimated_multipliers": {
+        "EFL_eq": -7.75447372162526e-06,
+        "ET_min_S9": 3.769054432860862e-05
+      }
+    },
+    {
+      "cycle": 3,
+      "lambda_hat": 0.03037705989036804,
+      "alpha_hat": 1.0,
+      "cosine_similarity_scaled": 0.9999999922331861,
+      "cosine_similarity_raw": 0.9999999980494068,
+      "relative_step_error": 0.00012464016017901277,
+      "predicted_gain_ratio": 0.9829789111914364,
+      "inferred_active_constraints": [
+        "EFL_eq",
+        "TTL_max",
+        "ET_min_S9"
+      ],
+      "estimated_multipliers": {
+        "EFL_eq": -2.7756448519858196e-05,
+        "TTL_max": 3.389041462634799e-05,
+        "ET_min_S9": 5.602147170569153e-06
+      }
+    },
+    {
+      "cycle": 4,
+      "lambda_hat": 0.013670097169274332,
+      "alpha_hat": 1.0,
+      "cosine_similarity_scaled": 0.9999999924379155,
+      "cosine_similarity_raw": 0.9999999986130119,
+      "relative_step_error": 0.00012309169387808732,
+      "predicted_gain_ratio": 0.9888354254688724,
+      "inferred_active_constraints": [
+        "EFL_eq",
+        "TTL_max",
+        "ET_min_S9"
+      ],
+      "estimated_multipliers": {
+        "EFL_eq": -8.799279953834965e-06,
+        "TTL_max": 1.8377111642474467e-05,
+        "ET_min_S9": 3.3065349285080856e-06
+      }
+    },
+    {
+      "cycle": 5,
+      "lambda_hat": 0.006151622558926638,
+      "alpha_hat": 1.0,
+      "cosine_similarity_scaled": 0.9999999946765459,
+      "cosine_similarity_raw": 0.9999999984161163,
+      "relative_step_error": 0.00010320340191770513,
+      "predicted_gain_ratio": 0.9909534362653565,
+      "inferred_active_constraints": [
+        "EFL_eq",
+        "TTL_max",
+        "ET_min_S9"
+      ],
+      "estimated_multipliers": {
+        "EFL_eq": 4.820883400740731e-06,
+        "TTL_max": 4.076918724379731e-06,
+        "ET_min_S9": 3.2473769668644807e-06
+      }
+    },
+    {
+      "cycle": 6,
+      "lambda_hat": 0.002768173953084257,
+      "alpha_hat": 1.0,
+      "cosine_similarity_scaled": 0.99999999575913,
+      "cosine_similarity_raw": 0.9999999986987465,
+      "relative_step_error": 9.209695393622528e-05,
+      "predicted_gain_ratio": 0.9055979172939471,
+      "inferred_active_constraints": [
+        "EFL_eq",
+        "ET_min_S9"
+      ],
+      "estimated_multipliers": {
+        "EFL_eq": 7.781067996964832e-06,
+        "ET_min_S9": 1.962853289735361e-06
+      }
+    },
+    {
+      "cycle": 7,
+      "lambda_hat": 0.001245651810422358,
+      "alpha_hat": 1.0,
+      "cosine_similarity_scaled": 0.9999999942562514,
+      "cosine_similarity_raw": 0.9999999893253574,
+      "relative_step_error": 0.0001071837989362304,
+      "predicted_gain_ratio": -0.6803204394936647,
+      "inferred_active_constraints": [
+        "EFL_eq",
+        "ET_min_S5",
+        "ET_min_S9"
+      ],
+      "estimated_multipliers": {
+        "EFL_eq": 6.0682034288453574e-06,
+        "ET_min_S5": 2.403980118773446e-07,
+        "ET_min_S9": 9.870439072822828e-07
+      }
+    },
+    {
+      "cycle": 8,
+      "lambda_hat": 0.005192811871022441,
+      "alpha_hat": 1.0,
+      "cosine_similarity_scaled": 0.9931840836491214,
+      "cosine_similarity_raw": 0.9906686950543536,
+      "relative_step_error": 0.11663901577036502,
+      "predicted_gain_ratio": 0.9965720672551912,
+      "inferred_active_constraints": [
+        "EFL_eq",
+        "ET_min_S5"
+      ],
+      "estimated_multipliers": {
+        "EFL_eq": 5.429429200638919e-06,
+        "ET_min_S5": 2.9239803759860853e-07
+      }
+    },
+    {
+      "cycle": 9,
+      "lambda_hat": 0.0010540392276870208,
+      "alpha_hat": 0.2508927222631238,
+      "cosine_similarity_scaled": 0.9853888520918174,
+      "cosine_similarity_raw": 0.9744042161147471,
+      "relative_step_error": 0.17031972925404162,
+      "predicted_gain_ratio": 1.0527332189983047,
+      "inferred_active_constraints": [
+        "EFL_eq",
+        "ET_min_S5"
+      ],
+      "estimated_multipliers": {
+        "EFL_eq": 4.004049241552907e-06,
+        "ET_min_S5": -3.900491104063321e-08
+      }
+    },
+    {
+      "cycle": 10,
+      "lambda_hat": 0.003602484714226939,
+      "alpha_hat": 0.2081257856746758,
+      "cosine_similarity_scaled": 0.9974284067333403,
+      "cosine_similarity_raw": 0.9889915482018996,
+      "relative_step_error": 0.0716698921541669,
+      "predicted_gain_ratio": 1.100951205118345,
+      "inferred_active_constraints": [
+        "EFL_eq",
+        "ET_min_S5",
+        "ET_min_S9"
+      ],
+      "estimated_multipliers": {
+        "EFL_eq": 5.022620082733537e-06,
+        "ET_min_S5": 7.236735056270569e-08,
+        "ET_min_S9": 5.225843123993346e-07
+      }
+    },
+    {
+      "cycle": 11,
+      "lambda_hat": 0.022747318768595693,
+      "alpha_hat": 0.31653090601048345,
+      "cosine_similarity_scaled": 0.9995278249289036,
+      "cosine_similarity_raw": 0.9994150626793594,
+      "relative_step_error": 0.030726652809817196,
+      "predicted_gain_ratio": 1.0615364835671353,
+      "inferred_active_constraints": [
+        "EFL_eq",
+        "ET_min_S5",
+        "ET_min_S9"
+      ],
+      "estimated_multipliers": {
+        "EFL_eq": 5.673418419357545e-06,
+        "ET_min_S5": 1.5633354502157718e-07,
+        "ET_min_S9": 4.390451687604211e-07
+      }
+    },
+    {
+      "cycle": 12,
+      "lambda_hat": 0.14349411002158732,
+      "alpha_hat": 1.0,
+      "cosine_similarity_scaled": 0.9999999941101689,
+      "cosine_similarity_raw": 0.9999999965088202,
+      "relative_step_error": 0.000108570407100497,
+      "predicted_gain_ratio": 1.0024512115660302,
+      "inferred_active_constraints": [
+        "EFL_eq",
+        "ET_min_S5",
+        "ET_min_S9"
+      ],
+      "estimated_multipliers": {
+        "EFL_eq": 5.7640752395220485e-06,
+        "ET_min_S5": 1.9061096665088227e-07,
+        "ET_min_S9": 3.30326656791321e-07
+      }
+    },
+    {
+      "cycle": 13,
+      "lambda_hat": 0.006307585062189979,
+      "alpha_hat": 0.05,
+      "cosine_similarity_scaled": 0.9952214279053341,
+      "cosine_similarity_raw": 0.9926441029800668,
+      "relative_step_error": 0.09768709304710388,
+      "predicted_gain_ratio": 0.9738349451478698,
+      "inferred_active_constraints": [
+        "EFL_eq",
+        "ET_min_S5",
+        "ET_min_S9"
+      ],
+      "estimated_multipliers": {
+        "EFL_eq": 5.2142042848279305e-06,
+        "ET_min_S5": 9.41066111707017e-08,
+        "ET_min_S9": 5.180090092237422e-07
+      }
+    },
+    {
+      "cycle": 14,
+      "lambda_hat": 0.026288902524608755,
+      "alpha_hat": 0.05,
+      "cosine_similarity_scaled": 0.9955823262749239,
+      "cosine_similarity_raw": 0.9946674016829055,
+      "relative_step_error": 0.0939327303198556,
+      "predicted_gain_ratio": 0.9696875738450565,
+      "inferred_active_constraints": [
+        "EFL_eq",
+        "ET_min_S5",
+        "ET_min_S9"
+      ],
+      "estimated_multipliers": {
+        "EFL_eq": 5.621716481259001e-06,
+        "ET_min_S5": 1.3675697086745855e-07,
+        "ET_min_S9": 4.614506510363415e-07
+      }
+    },
+    {
+      "cycle": 15,
+      "lambda_hat": 0.10410909712772506,
+      "alpha_hat": 0.05,
+      "cosine_similarity_scaled": 0.9990542475971891,
+      "cosine_similarity_raw": 0.9984710603003311,
+      "relative_step_error": 0.0434813592986623,
+      "predicted_gain_ratio": 0.9864539771371735,
+      "inferred_active_constraints": [
+        "EFL_eq",
+        "ET_min_S5",
+        "ET_min_S9"
+      ],
+      "estimated_multipliers": {
+        "EFL_eq": 5.720479235611295e-06,
+        "ET_min_S5": 1.4232525583540662e-07,
+        "ET_min_S9": 3.9985854199429813e-07
+      }
+    }
+  ]
+}

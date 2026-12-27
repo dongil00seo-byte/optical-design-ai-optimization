@@ -15,9 +15,9 @@
       </div>
       <nav class="nav-links">
         <a href="../index.html">문서 허브</a>
-        <a href="../prd/PRD_v1.0.0.html">PRD v1.0.0</a>
-        <a href="../roadmap/ROADMAP_v1.0.0.html">개발 로드맵 v1.0.0</a>
-        <a href="../discussions/discussion_v1.0.0.html">논의 기록 v1.0.0</a>
+        <a href="../prd/PRD_v1.1.0.html">PRD v1.1.0</a>
+        <a href="../roadmap/ROADMAP_v1.0.0.html">개발 로드맵</a>
+        <a href="../discussions/discussion_v1.1.0.html">논의 기록 v1.1.0</a>
       </nav>
     </div>
   </header>
@@ -28,10 +28,10 @@
         <div class="badge-row">
           <span class="badge primary">Daily Sync Log</span>
           <span class="badge accent">Date: 2026-12-27</span>
-          <span class="badge">Phase 0 · Phase 1 · Phase 2 Completed</span>
+          <span class="badge">Phase 0 · 1 · 2 · 3 Completed · v1.1.0</span>
         </div>
         <h1>2026-12-27 일일 동기화 리포트 (PC ↔ 모바일 공유)</h1>
-        <p>버전 관리 문서 체계(<code>v1.0.0</code>) 구축, <strong>Phase 1 미분 가능 광학 엔진(<code>src/raytracer/</code>)</strong>, 그리고 <strong>Phase 2 CODE V 스타일 KKT-DLS &amp; Global Escape 최적화기(<code>src/optimizer/</code>)</strong> 구현 및 비교 벤치마크 검증을 완료했습니다.</p>
+        <p>버전 관리 문서 체계(<code>v1.0.0 → v1.1.0</code>), <strong>Phase 1 미분 광학 엔진</strong>, <strong>Phase 2 CODE V KKT-DLS &amp; Global Escape</strong>, 그리고 <strong>Phase 3 CODE V 역공학 &amp; System ID(<code>src/reverse_engineering/</code>)</strong> 구현 및 전체 검증을 완료했습니다.</p>
       </section>
 
       <section class="card">
@@ -41,11 +41,12 @@
           <li><strong>PC ↔ 모바일 환경 통일:</strong> <code>requirements.txt</code> 내 <code>pywin32</code> Windows 조건부 분리, <code>AGENTS.md</code> 일일 동기화·불변 버전 규칙 수립.</li>
           <li><strong>Phase 1 완료:</strong> <code>float64</code> 벡터화 Forward-Mode AD(<code>DualArray</code>) + Exact Implicit Function Theorem(IFT) 기반 구면/10차 비구면 순차 광선추적기, CODE V <code>.seq</code> 파서/라이터, TRA/OPD Merit 및 물리 제약 야코비안 엔진 구현.</li>
           <li><strong>Phase 2 완료:</strong> SVD Range-Nullspace Exact Lagrange Multiplier KKT-DLS(<code>codev_dls_repro.py</code>), Active-Set 부등식 제어, Maratos 효과 보정 + Manifold Projection Polish, Isshiki Global Escape 탐색기(<code>global_escape.py</code>), Penalty-Adam/L-BFGS-B 베이스라인(<code>baselines.py</code>) 구현.</li>
+          <li><strong>Phase 3 완료 &amp; v1.1.0 발행:</strong> Windows CODE V COM 1-Cycle 로거(<code>codev_trajectory_logger.py</code>), 블랙박스 검증 오라클(<code>synthetic_oracle.py</code>), 역최적화 감쇠/변수군 가중치 식별기(<code>damping_identifier.py</code>), 표준 궤적 3종(<code>data/trajectories/</code>) 및 <code>PRD_v1.1.0</code>·<code>discussion_v1.1.0.html</code> 발행.</li>
         </ul>
       </section>
 
       <section class="card">
-        <h2>2. Phase 1 &amp; Phase 2 검증 결과 (<code>pytest</code> 15/15 PASSED)</h2>
+        <h2>2. Phase 1 ~ Phase 3 검증 결과 (<code>pytest</code> 21/21 PASSED)</h2>
         <h3>Phase 1 — 야코비안 정밀도 및 가속</h3>
         <table>
           <thead>
@@ -140,15 +141,55 @@
         <div class="callout">
           <strong>Global Escape 성과:</strong> Detuned Cooke Triplet에서 1.65초 만에 4개 고유 Feasible Basin을 발견했으며, 초기 국소 최적해(<code>20.19 um</code>)를 <strong><code>14.74 ~ 14.90 um</code></strong> (<code>eq = 9.12e-12</code>)까지 추가 개선했습니다.
         </div>
+
+        <h3>Phase 3 — CODE V 역공학 &amp; System Identification (3대 통제 실험)</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>실험 레짐</th>
+              <th>변수 수 (N)</th>
+              <th>코사인 유사도 (목표 ≥ 0.95)</th>
+              <th>Step Err (균일 → 식별)</th>
+              <th>복원된 변수군 가중치 (실제값)</th>
+              <th>λ 중앙 오차</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Regime A</strong> (Cooke 등식)</td>
+              <td>12</td>
+              <td><span class="badge accent">1.000000</span></td>
+              <td><code>1.49e-1 → 1.12e-5</code></td>
+              <td>curv 1.00, <strong>thick 2.00</strong> (2.00)</td>
+              <td>0.00%</td>
+            </tr>
+            <tr>
+              <td><strong>Regime B</strong> (Cooke Active-Set)</td>
+              <td>12</td>
+              <td><span class="badge accent">0.999395</span></td>
+              <td><code>2.35e-1 → 1.24e-2</code></td>
+              <td>curv 1.00, <strong>thick 2.50</strong> (2.50)</td>
+              <td>0.00%</td>
+            </tr>
+            <tr>
+              <td><strong>Regime C</strong> (Mobile 6P 10차 비구면)</td>
+              <td>54</td>
+              <td><span class="badge accent">0.997498</span></td>
+              <td><code>5.35e-1 → 4.68e-2</code></td>
+              <td>curv 1.00, <strong>thick 2.50</strong> (2.50), <strong>asp_lo 4.00</strong> (4.00), <strong>asp_hi 9.00</strong> (9.00)</td>
+              <td>1.25%</td>
+            </tr>
+          </tbody>
+        </table>
       </section>
 
       <section class="card">
         <h2>3. 모바일 Antigravity에서 바로 이어하기</h2>
         <pre><code>pip install -r requirements.txt
 python -m pytest -v
-python -m src.phase2_benchmark_demo</code></pre>
+python -m src.phase3_reverse_engineering_demo</code></pre>
         <div class="callout">
-          <strong>다음 세션 추천 작업:</strong> <strong>Phase 3</strong> (Windows CODE V COM <code>MXC 1</code> 궤적 로거 <code>codev_trajectory_logger.py</code> + 역최적화 <code>damping_identifier.py</code>) 또는 모바일에서 바로 착수 가능한 <strong>Phase 4</strong> (<code>l2o_damping_net.py</code> Neural Damping 프로토타입).
+          <strong>다음 세션 추천 작업:</strong> <strong>Phase 4</strong> (<code>src/ml_optimizer/</code> — L2O Neural Damping/Preconditioner, 생성형 초기 구조 제안기, Differentiable FFT PSF/MTF Surrogate). PC 없이 모바일 Remote Agents에서도 바로 진행 가능합니다.
         </div>
       </section>
 
