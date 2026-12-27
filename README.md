@@ -3,7 +3,12 @@
 기하 광학(CODE V), 파동/회절 광학(RSoft), 비순차 시스템 해석(LightTools)의 Python COM 통합 프레임워크와 **광학 최적화(DLS) vs. 딥러닝 최적화(Adam)** 비교 분석 자료를 정리한 저장소입니다.
 
 ## 📂 디렉터리 구조
-- `docs/`: 논의 정리 마크다운 문서 및 발표용 PPT 자료
+- `docs/`: 버전별 이력 관리 문서 포털 (`vMAJOR.MINOR.PATCH` 불변 아카이빙)
+  - `docs/index.html`: PRD · 개발 로드맵 · 기술 논의 HTML 통합 버전 허브
+  - `docs/CHANGELOG.md`: 전체 문서 통합 변경 이력
+  - `docs/prd/`: PRD 버전별 원본(`PRD_v1.0.0.md`, `PRD_v1.0.0.html`, `VERSION_HISTORY.md`)
+  - `docs/roadmap/`: 개발 로드맵 버전별 문서(`ROADMAP_v1.0.0.md`, `ROADMAP_v1.0.0.html`)
+  - `docs/discussions/`: 기술 논의 버전별 HTML 스냅샷(`discussion_v1.0.0.html`, `VERSION_HISTORY.md`)
 - `assets/`: 6P 스마트폰 카메라 렌즈 기반 AI-광학 통합 최적화 컨셉 일러스트
 - `src/`: Python 자동화 및 분석 스크립트 템플릿
   - `optical_integrator.py`: CODE V, RSoft, LightTools COM 객체 연결 및 워크플로우 제어

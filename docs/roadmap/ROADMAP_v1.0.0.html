@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>개발 로드맵 v1.0.0 — Optical Design AI Optimization</title>
+  <link rel="stylesheet" href="../assets/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span>Optical Design AI Optimization</span>
+        <span class="badge primary">ROADMAP v1.0.0</span>
+      </div>
+      <nav class="nav-links">
+        <a href="../index.html">문서 허브</a>
+        <a href="../prd/PRD_v1.0.0.html">PRD v1.0.0</a>
+        <a href="./ROADMAP_v1.0.0.html" class="active">개발 로드맵 v1.0.0</a>
+        <a href="../discussions/discussion_v1.0.0.html">논의 기록 v1.0.0</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <h3>로드맵 목차</h3>
+      <ul class="toc">
+        <li><a href="#overview">전체 파이프라인</a></li>
+        <li><a href="#phase-0">Phase 0: 기반·버전 체계</a></li>
+        <li><a href="#phase-1">Phase 1: 미분 광선추적기</a></li>
+        <li><a href="#phase-2">Phase 2: KKT-DLS 재현</a></li>
+        <li><a href="#phase-3">Phase 3: CODE V 역공학</a></li>
+        <li><a href="#phase-4">Phase 4: ML/DL 고도화</a></li>
+        <li><a href="#phase-5">Phase 5: 교차 검증</a></li>
+        <li><a href="#mobile-ops">PC-모바일 분업 전략</a></li>
+      </ul>
+    </aside>
+
+    <main class="main">
+      <section class="hero">
+        <div class="badge-row">
+          <span class="badge primary">ROADMAP v1.0.0</span>
+          <span class="badge accent">12-Week Phased Plan</span>
+          <span class="badge">Date: 2026-12-27</span>
+        </div>
+        <h1>전체 개발 로드맵 (Phase 0 ~ Phase 5)</h1>
+        <p>CODE V 최적화 알고리즘 역공학, PyTorch 기반 미분 가능 KKT-DLS 재현, 그리고 ML/DL 성능 고도화까지의 단계별 구현·검증 계획입니다.</p>
+      </section>
+
+      <section class="card" id="overview">
+        <h2>전체 아키텍처 파이프라인</h2>
+        <pre><code>[Phase 0] 문서·버전 관리 체계 &amp; GitHub 하이브리드 워크플로우
+    │
+    ▼
+[Phase 1] Differentiable Optical Engine (PyTorch float64 + jacrev + .seq 파서)
+    │
+    ▼
+[Phase 2] CODE V KKT-DLS Solver 재현 (Lagrange Multiplier + Active-Set + IMP + Global Escape)
+    │
+    ▼
+[Phase 3] CODE V COM 1-Cycle Probing (MXC 1) &amp; 역최적화 System ID (λ, D, Step 추정)
+    │
+    ▼
+[Phase 4] ML/DL 성능 개선
+    ├── Track A: L2O Neural Damping / Preconditioner (협곡 수렴 가속)
+    ├── Track B: CVAE / Diffusion 초기 렌즈 구조 생성 (Global Synthesis 가속)
+    └── Track C: Differentiable PSF/MTF + RSoft/LightTools Neural Surrogate
+    │
+    ▼
+[Phase 5] CODE V / LightTools 교차 검증 &amp; 최종 벤치마크 리포트</code></pre>
+      </section>
+
+      <section class="card">
+        <h2>단계별 상세 계획</h2>
+        <div class="timeline">
+          <div class="phase" id="phase-0">
+            <div class="phase-header">
+              <span class="phase-title">Phase 0. 기반 인프라 및 문서 버전 이력 체계</span>
+              <span class="badge accent">완료 (Baseline)</span>
+            </div>
+            <ul>
+              <li>PRD, 로드맵, 논의 기록의 불변 버전 아카이빙 구조(<code>docs/</code>) 및 HTML 허브 구축</li>
+              <li>GitHub 원격 저장소 기반 PC ↔ 모바일 Antigravity 운영 규칙 수립</li>
+            </ul>
+          </div>
+
+          <div class="phase" id="phase-1">
+            <div class="phase-header">
+              <span class="phase-title">Phase 1. 미분 가능 광학 엔진 (Differentiable Optical Engine)</span>
+              <span class="badge">1 ~ 2주차 · 예정</span>
+            </div>
+            <ul>
+              <li><code>src/raytracer/seq_parser.py</code>: CODE V <code>.seq</code> 파일 파서/라이터 및 표준 벤치마크 프리셋(Singlet, Doublet, Cooke Triplet, 6P)</li>
+              <li><code>src/raytracer/diff_raytracer.py</code>: PyTorch <code>float64</code> 구면/짝수 비구면 광선추적, Damped Newton 교점, <code>torch.func.jacrev</code> 야코비안</li>
+              <li><code>src/raytracer/merit_function.py</code>: TRA RMS Spot, Wavefront OPD, EFL, TTL, CT/ET, Distortion, CRA 텐서 모듈</li>
+              <li><strong>검증 게이트:</strong> 유한차분 대비 야코비안 오차 &lt; 10⁻⁸, Cooke Triplet 교점 오차 &lt; 10⁻⁶ mm</li>
+            </ul>
+          </div>
+
+          <div class="phase" id="phase-2">
+            <div class="phase-header">
+              <span class="phase-title">Phase 2. CODE V 스타일 KKT-DLS 최적화기 재현</span>
+              <span class="badge">3 ~ 4주차 · 예정</span>
+            </div>
+            <ul>
+              <li><code>src/optimizer/codev_dls_repro.py</code>: Exact Lagrange Multiplier KKT 블록 풀이(SVD/QR 안정화), Active-Set 부등식 제어, Adaptive Multiplicative Damping, 다중 후보 Line Search</li>
+              <li><code>src/optimizer/global_escape.py</code>: Escape Function(Isshiki 방식) 기반 다중 국소 최적해 탐색</li>
+              <li><strong>검증 게이트:</strong> Cooke Triplet·6P 렌즈에서 물리 제약 오차 &lt; 10⁻⁵ 달성 및 Adam/L-BFGS 대비 수렴 속도 벤치마크</li>
+            </ul>
+          </div>
+
+          <div class="phase" id="phase-3">
+            <div class="phase-header">
+              <span class="phase-title">Phase 3. CODE V 역공학 &amp; System Identification</span>
+              <span class="badge">5 ~ 6주차 · 예정</span>
+            </div>
+            <ul>
+              <li><code>src/reverse_engineering/codev_trajectory_logger.py</code>: Windows CODE V COM 연동 <code>AUT; MXC 1; GO</code> 스텝별 궤적 덤프(<code>data/trajectories/</code>)</li>
+              <li><code>src/reverse_engineering/damping_identifier.py</code>: Δx_CV vs. Δx_DLS 역최적화로 내부 λₜ, Dₜ, Step 규칙 식별</li>
+              <li><strong>검증 게이트:</strong> 실제 CODE V 이동 스텝 방향과 코사인 유사도 ≥ 0.95 달성 후 <code>PRD_v1.1.0</code> 반영</li>
+            </ul>
+          </div>
+
+          <div class="phase" id="phase-4">
+            <div class="phase-header">
+              <span class="phase-title">Phase 4. ML/DL 기반 성능 개선 (AI-Enhanced Optimizer)</span>
+              <span class="badge">7 ~ 10주차 · 예정</span>
+            </div>
+            <ul>
+              <li><code>src/ml_optimizer/l2o_damping_net.py</code>: Neural Damping &amp; Low-Rank Preconditioner (궤적 모방 학습 → Unrolled 미세조정)</li>
+              <li><code>src/ml_optimizer/starting_point_gen.py</code>: 조건부 생성 모델(CVAE/Diffusion) 기반 초기 렌즈 구조 제안 + 물리 투영 + KKT-DLS 정밀 수렴</li>
+              <li><code>src/ml_optimizer/surrogate_mtf.py</code>: FFT 미분 가능 PSF/MTF 및 RSoft/LightTools Surrogate 결합</li>
+              <li><strong>검증 게이트:</strong> 6P 비구면 렌즈 목표 Merit 도달 사이클 수 ≥ 30% 단축</li>
+            </ul>
+          </div>
+
+          <div class="phase" id="phase-5">
+            <div class="phase-header">
+              <span class="phase-title">Phase 5. 최종 교차 검증 및 벤치마크 리포트</span>
+              <span class="badge">11 ~ 12주차 · 예정</span>
+            </div>
+            <ul>
+              <li>최적화 결과를 <code>.seq</code>로 내보내 실제 CODE V / LightTools에서 MTF·PSF·Distortion·미광 교차 검증</li>
+              <li>최종 HTML 벤치마크 리포트 발행 및 <code>PRD_v2.0.0</code>(자유곡면·공차 민감도 최적화) 기획</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="card" id="mobile-ops">
+        <h2>PC ↔ 모바일 Antigravity 분업 실행 전략</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>작업 유형</th>
+              <th>권장 실행 환경</th>
+              <th>해당 Phase</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>CODE V COM API 궤적 추출 및 상용 SW 최종 검증</td>
+              <td>Windows PC 또는 모바일 <strong>Remote Control</strong> (QR 페어링)</td>
+              <td>Phase 3 데이터 수집, Phase 5 최종 검증</td>
+            </tr>
+            <tr>
+              <td>PyTorch Ray Tracer · KKT-DLS · ML/DL 학습 및 단위 테스트</td>
+              <td>모바일 <strong>Remote Agents</strong> (GitHub 클라우드 샌드박스) &amp; PC 병행</td>
+              <td>Phase 1, 2, 3 분석, 4 전체</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <footer class="footer">
+        <span>Optical Design AI Optimization · ROADMAP v1.0.0</span>
+        <span><a href="../index.html">← 전체 문서 이력 허브로 돌아가기</a></span>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>

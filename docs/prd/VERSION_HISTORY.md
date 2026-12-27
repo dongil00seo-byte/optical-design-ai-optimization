@@ -1,0 +1,17 @@
+# PRD 버전 변경 이력 (PRD Version History)
+
+본 문서는 프로젝트 **Product Requirements Document (PRD)**의 모든 버전을 추적합니다.
+
+## 버전 관리 규칙 (Semantic Versioning)
+- **MAJOR (`vX.0.0`)**: 제품 비전, 핵심 최적화 패러다임, 시스템 아키텍처의 근본적 변경
+- **MINOR (`v1.X.0`)**: 신규 기능 요구사항(FR) 추가, 역공학 실험 결과 반영에 따른 스펙 고도화
+- **PATCH (`v1.0.X`)**: KPI 수치 보정, 표현 명확화, 오타 수정
+- **불변 아카이빙 원칙**: 기존 버전 파일(`PRD_v1.0.0.*`)은 수정하지 않고 유지하며, 개정 시 새 버전 파일(`PRD_v1.1.0.*` 등)을 추가합니다.
+
+---
+
+## 버전 목록
+
+| 버전 | 일자 | 상태 | 주요 변경 내역 | 파일 링크 |
+| :--- | :--- | :--- | :--- | :--- |
+| **`v1.0.0`** | 2026-12-27 | **Active (Baseline)** | 초기 PRD 작성: CODE V 역공학(System ID), PyTorch `float64` 미분 광선추적기, KKT-DLS 재현, ML/DL(L2O·생성형·Surrogate) 개선 요구사항, KPI 및 모바일/클라우드 분리 아키텍처 정의 | [PRD_v1.0.0.md](./PRD_v1.0.0.md) · [PRD_v1.0.0.html](./PRD_v1.0.0.html) |

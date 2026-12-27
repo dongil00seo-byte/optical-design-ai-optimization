@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PRD v1.0.0 — CODE V 역공학 및 AI/ML 광학 최적화 엔진</title>
+  <link rel="stylesheet" href="../assets/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span>Optical Design AI Optimization</span>
+        <span class="badge primary">PRD v1.0.0</span>
+      </div>
+      <nav class="nav-links">
+        <a href="../index.html">문서 허브</a>
+        <a href="./PRD_v1.0.0.html" class="active">PRD v1.0.0</a>
+        <a href="../roadmap/ROADMAP_v1.0.0.html">개발 로드맵 v1.0.0</a>
+        <a href="../discussions/discussion_v1.0.0.html">논의 기록 v1.0.0</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <h3>PRD 목차</h3>
+      <ul class="toc">
+        <li><a href="#sec-1">1. 배경 및 문제 정의</a></li>
+        <li><a href="#sec-2">2. 목표 및 핵심 가치</a></li>
+        <li><a href="#sec-3">3. 타겟 사용자</a></li>
+        <li><a href="#sec-4">4. 기능 요구사항 (FR)</a></li>
+        <li><a href="#sec-5">5. 비기능 요구사항 (NFR)</a></li>
+        <li><a href="#sec-6">6. 성공 지표 (KPI)</a></li>
+        <li><a href="#sec-7">7. 범위 외 &amp; 리스크</a></li>
+        <li><a href="#sec-history">8. 버전 이력</a></li>
+      </ul>
+    </aside>
+
+    <main class="main">
+      <section class="hero">
+        <div class="badge-row">
+          <span class="badge primary">PRD v1.0.0</span>
+          <span class="badge accent">Status: Baseline Approved</span>
+          <span class="badge">Date: 2026-12-27</span>
+          <span class="badge">Repo: optical-design-ai-optimization</span>
+        </div>
+        <h1>CODE V 최적화 알고리즘 역공학 및 AI/ML 기반 광학 최적화 엔진 PRD</h1>
+        <p>입출력 궤적 기반 시스템 식별(System Identification)로 CODE V 최적화기를 재현하고, PyTorch 미분 가능 광학 엔진과 ML/DL을 결합해 수렴 성능과 전역 탐색을 고도화하기 위한 제품 요구사항 정의서입니다.</p>
+      </section>
+
+      <section class="card" id="sec-1">
+        <h2>1. 배경 및 문제 정의</h2>
+        <p>상용 광학 설계 소프트웨어인 <strong>CODE V</strong>의 자동 최적화(<code>AUT</code>)와 전역 탐색(<code>GS</code>)은 업계 표준 수준의 수렴 성능을 제공하지만, AI 시대의 차세대 광학 설계 관점에서 네 가지 구조적 과제가 존재합니다.</p>
+        <div class="grid-2">
+          <div class="mini-card">
+            <h4>1) 블랙박스 최적화 구조</h4>
+            <p>내부 Adaptive Damping, 변수 스케일링, Active-Set 제약 전환, Step Optimization 규칙이 비공개로 되어 있어 맞춤형 확장 및 AI 결합이 제한됩니다.</p>
+          </div>
+          <div class="mini-card">
+            <h4>2) 고차 비구면 Ill-Conditioning</h4>
+            <p>6P/7P 스마트폰 렌즈처럼 고차 비구면 계수(A4~A16)가 밀집된 시스템에서는 대각 Damping만으로 좁은 협곡에서 지그재그 수렴이 발생합니다.</p>
+          </div>
+          <div class="mini-card">
+            <h4>3) 초기 설계 의존성 &amp; GS 비용</h4>
+            <p>DLS는 국소 최적화기여서 초기값에 극도로 민감하며, Global Synthesis는 조합 폭발로 탐색 시간이 오래 걸립니다.</p>
+          </div>
+          <div class="mini-card">
+            <h4>4) 멀티피직스·MTF 분리 최적화</h4>
+            <p>MTF 직접 최적화가 느려 TRA/OPD 대리 지표에 의존하며, RSoft(회절)·LightTools(미광)와의 End-to-End 동시 최적화가 어렵습니다.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="card" id="sec-2">
+        <h2>2. 제품 목표 및 핵심 가치</h2>
+        <div class="callout">
+          <strong>핵심 전략 (3-Stage Evolution):</strong>
+          (1) 합법적 COM 입출력 궤적 프로빙으로 CODE V 내부 동작을 정량 규명 →
+          (2) PyTorch <code>float64</code> 미분 가능 광학 엔진 + KKT-DLS로 CODE V 성능 재현 →
+          (3) L2O Neural Damping, 생성형 초기 구조, Neural Surrogate 결합으로 CODE V 한계 돌파.
+        </div>
+      </section>
+
+      <section class="card" id="sec-3">
+        <h2>3. 타겟 사용자 및 활용 시나리오</h2>
+        <ul>
+          <li><strong>광학 설계 엔지니어:</strong> 기존 <code>.seq</code> 렌즈 처방을 불러와 AI 초기 구조 제안 및 고속 정밀 최적화를 수행하고 결과를 CODE V에서 교차 검증.</li>
+          <li><strong>광학-AI 연구자:</strong> CODE V 라이선스 없는 리눅스·클라우드·모바일 환경에서도 표준화된 궤적 데이터와 미분 광선추적기로 ML 최적화기 연구 및 벤치마킹.</li>
+          <li><strong>멀티피직스 통합 담당자:</strong> 기하광학(CODE V) + 회절(RSoft) + 미광(LightTools)을 Neural Surrogate로 연결해 End-to-End 시스템 최적화.</li>
+        </ul>
+      </section>
+
+      <section class="card" id="sec-4">
+        <h2>4. 기능 요구사항 (Functional Requirements)</h2>
+
+        <h3>FR-1. CODE V 궤적 수집 및 역공학 (Reverse Engineering)</h3>
+        <ul>
+          <li><strong>FR-1.1 (1-Cycle Step Probing):</strong> COM API로 <code>AUT; MXC 1; GO</code>를 반복 실행해 매 사이클의 변수 벡터, 수차 벡터, 제약 조건, 실제 이동 스텝을 JSON/CSV로 기록.</li>
+          <li><strong>FR-1.2 (역최적화 식별기):</strong> 자체 야코비안(J, C)과 실제 CODE V 이동 스텝 간 오차를 최소화하여 내부 Damping 스케줄, 변수 스케일링, Step-size 규칙을 추정.</li>
+          <li><strong>FR-1.3 (통제 실험 벤치마크):</strong> Singlet → Doublet → Cooke Triplet → 6P Mobile Lens 단계별 제약 충돌 및 발산 경계 반응 프로파일링.</li>
+        </ul>
+
+        <h3>FR-2. 미분 가능 광학 엔진 (Differentiable Optical Engine)</h3>
+        <ul>
+          <li><strong>FR-2.1 (.seq 파서/라이터):</strong> CODE V <code>.seq</code> 렌즈 데이터(곡률, 두께, 재질, STO, 비구면 계수, 필드/파장) 입출력 호환.</li>
+          <li><strong>FR-2.2 (float64 AutoDiff Ray Tracer):</strong> PyTorch <code>float64</code> 기반 순차 광선추적 및 <code>torch.func.jacrev</code>를 통한 정확한 해석적 야코비안 산출.</li>
+          <li><strong>FR-2.3 (Merit &amp; 제약 텐서 모듈):</strong> TRA RMS Spot, OPD, EFL, TTL, CT/ET, Distortion, CRA를 미분 가능한 형태로 구현.</li>
+        </ul>
+
+        <h3>FR-3. CODE V 스타일 KKT-DLS 최적화기 재현</h3>
+        <div class="formula-box">
+          [ JᵀJ + λ·D   Cₐᵀ ] [ Δx ]   [ -Jᵀf ]<br />
+          [    Cₐ        0  ] [ μ  ] = [ -cₐ  ]
+        </div>
+        <ul>
+          <li><strong>FR-3.1:</strong> Exact Lagrange Multiplier KKT 블록 선형 시스템 풀이.</li>
+          <li><strong>FR-3.2:</strong> 라그랑주 승수(μ) 부호 기반 Active-Set 부등식 제약 동적 제어.</li>
+          <li><strong>FR-3.3:</strong> Adaptive Multiplicative Damping(D) 및 다중 후보 스텝 최적화(Line Search / IMP).</li>
+          <li><strong>FR-3.4:</strong> Escape Function 기반 다중 국소해 탐색(Global Synthesis 재현).</li>
+        </ul>
+
+        <h3>FR-4. ML/DL 기반 성능 개선 모듈</h3>
+        <ul>
+          <li><strong>FR-4.1 (L2O Neural Damping):</strong> JᵀJ 스펙트럼과 수렴 이력을 입력받아 변수별 최적 Damping 및 비대각 Preconditioner를 예측.</li>
+          <li><strong>FR-4.2 (생성형 초기 구조 제안기):</strong> 목표 스펙(FOV, F/#, TTL) 조건으로 다수의 유망 렌즈 토폴로지를 생성(CVAE/Diffusion) 후 KKT-DLS 정밀 수렴.</li>
+          <li><strong>FR-4.3 (Differentiable MTF/PSF &amp; Surrogate):</strong> FFT 기반 미분 가능 PSF/MTF 및 RSoft/LightTools Surrogate를 Merit Function에 직접 통합.</li>
+        </ul>
+
+        <h3>FR-5. 버전 기반 문서 및 이력 관리</h3>
+        <ul>
+          <li><strong>FR-5.1:</strong> Semantic Versioning(<code>vMAJOR.MINOR.PATCH</code>) 기반 불변 아카이빙(기존 버전 파일 보존).</li>
+          <li><strong>FR-5.2:</strong> 모든 PRD·로드맵·논의 내용을 오프라인/모바일 호환 HTML로 저장하고 <code>docs/index.html</code> 허브로 통합 관리.</li>
+        </ul>
+      </section>
+
+      <section class="card" id="sec-5">
+        <h2>5. 비기능 요구사항 (Non-Functional Requirements)</h2>
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 22%;">구분</th>
+              <th>세부 기준</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>수치 정밀도</strong></td>
+              <td>Ray Tracing 및 KKT 행렬 연산 전 구간 <code>float64</code> 적용. CODE V 상면 교점 대비 오차 &lt; 10⁻⁶ mm.</td>
+            </tr>
+            <tr>
+              <td><strong>플랫폼 독립성</strong></td>
+              <td>CODE V COM 종속 모듈을 격리하여, 나머지 엔진은 Windows/Linux/Antigravity Cloud Sandbox에서 독립 실행.</td>
+            </tr>
+            <tr>
+              <td><strong>재현성</strong></td>
+              <td>모든 실험의 시드, 입력 <code>.seq</code>, 하이퍼파라미터, 메트릭을 버전별 아카이빙.</td>
+            </tr>
+            <tr>
+              <td><strong>컴플라이언스</strong></td>
+              <td>바이너리 디컴파일·역어셈블 일절 금지. 공식 COM/매크로 인터페이스 입출력 관측만 수행.</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="card" id="sec-6">
+        <h2>6. 성공 지표 (KPIs &amp; Acceptance Criteria)</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>지표 영역</th>
+              <th>목표 기준</th>
+              <th>검증 방법</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>광선 추적 정합성</td>
+              <td>CODE V 대비 상면 교점 및 EFL 오차 &lt; 10⁻⁶ mm</td>
+              <td>Cooke Triplet / 6P 렌즈 교차 검증 테스트</td>
+            </tr>
+            <tr>
+              <td>KKT-DLS 재현도</td>
+              <td>CODE V <code>AUT</code> 최종 Merit 대비 ±5% 이내, 제약 오차 &lt; 10⁻⁵</td>
+              <td>동일 초기값·제약 조건 비교 벤치마크</td>
+            </tr>
+            <tr>
+              <td>역공학 설명력</td>
+              <td>실제 CODE V 스텝(Δx_CV)과 예측 스텝 코사인 유사도 ≥ 0.95</td>
+              <td><code>MXC 1</code> 궤적 데이터셋 검증</td>
+            </tr>
+            <tr>
+              <td>ML/DL 성능 개선</td>
+              <td>6P 비구면 렌즈 목표 Merit 도달 사이클 수 ≥ 30% 단축</td>
+              <td>Vanilla KKT-DLS vs. L2O Hybrid A/B 테스트</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="card" id="sec-7">
+        <h2>7. 범위 외 (Out of Scope) 및 리스크 관리</h2>
+        <p><strong>v1.0 제외 범위:</strong> 비순차 Monte Carlo Ray Tracer 자체 구현, 자유곡면(Zernike/XY Poly)·편광 추적, 데스크톱 GUI 앱 패키징.</p>
+        <table>
+          <thead>
+            <tr>
+              <th>리스크</th>
+              <th>영향</th>
+              <th>대응 전략</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>CODE V PC 상시 접근 불가</td>
+              <td><span class="badge warn">높음</span></td>
+              <td>PC에서 표준 렌즈 궤적 데이터를 사전 추출·커밋 후 모바일/클라우드에서 오프라인 분석 및 ML 개발</td>
+            </tr>
+            <tr>
+              <td>고차 비구면 교점 Newton 발산</td>
+              <td><span class="badge warn">높음</span></td>
+              <td>구면 근사 초기값 + Damped Newton + 유효 반경 클램핑 및 TIR Barrier 적용</td>
+            </tr>
+            <tr>
+              <td>ML 생성 렌즈의 물리적 교차/음수 두께</td>
+              <td><span class="badge warn">높음</span></td>
+              <td>생성 직후 물리 제약 투영(Projection) + Differentiable KKT-DLS 정밀 보정 필수 결합</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="card" id="sec-history">
+        <h2>8. PRD 버전 이력</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>버전</th>
+              <th>날짜</th>
+              <th>주요 변경 사항</th>
+              <th>문서 링크</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="badge primary">v1.0.0</span></td>
+              <td>2026-12-27</td>
+              <td>초기 PRD 제정 (역공학 방법론, PyTorch KKT-DLS 재현, ML/DL 성능 개선 4대 축, KPI 및 버전 관리 체계 정의)</td>
+              <td><a href="./PRD_v1.0.0.html">HTML</a> · <a href="./PRD_v1.0.0.md">Markdown</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <footer class="footer">
+        <span>Optical Design AI Optimization · PRD v1.0.0</span>
+        <span><a href="../index.html">← 전체 문서 이력 허브로 돌아가기</a></span>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>

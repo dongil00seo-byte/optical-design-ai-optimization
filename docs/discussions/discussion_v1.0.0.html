@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>논의 기록 v1.0.0 — CODE V 역공학·AI 최적화·모바일 워크플로우</title>
+  <link rel="stylesheet" href="../assets/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span>Optical Design AI Optimization</span>
+        <span class="badge primary">Discussion v1.0.0</span>
+      </div>
+      <nav class="nav-links">
+        <a href="../index.html">문서 허브</a>
+        <a href="../prd/PRD_v1.0.0.html">PRD v1.0.0</a>
+        <a href="../roadmap/ROADMAP_v1.0.0.html">개발 로드맵 v1.0.0</a>
+        <a href="./discussion_v1.0.0.html" class="active">논의 기록 v1.0.0</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <h3>논의 목차</h3>
+      <ul class="toc">
+        <li><a href="#agenda">1. 논의 안건 및 배경</a></li>
+        <li><a href="#re-method">2. CODE V 역공학 방안</a></li>
+        <li><a href="#repro-coding">3. 알고리즘 재현 및 코딩 설계</a></li>
+        <li><a href="#ml-dl">4. ML/DL 성능 개선 4대 전략</a></li>
+        <li><a href="#mobile-agy">5. 모바일 Antigravity 운영</a></li>
+        <li><a href="#decisions">6. 합의 사항 및 다음 액션</a></li>
+      </ul>
+    </aside>
+
+    <main class="main">
+      <section class="hero">
+        <div class="badge-row">
+          <span class="badge primary">Discussion v1.0.0</span>
+          <span class="badge accent">Session #1 · Kickoff</span>
+          <span class="badge">Date: 2026-12-27</span>
+        </div>
+        <h1>1차 기술 논의 기록: CODE V 최적화 역공학, AI 고도화 및 모바일 협업</h1>
+        <p>CODE V 최적화 알고리즘의 블랙박스 역공학 접근법, PyTorch 기반 재현 아키텍처, ML/DL 성능 개선 방향, 그리고 모바일 Antigravity 연동 방안을 정리한 첫 번째 버전 스냅샷입니다.</p>
+      </section>
+
+      <section class="card" id="agenda">
+        <h2>1. 논의 안건 및 배경</h2>
+        <p>기존 저장소에는 CODE V/RSoft/LightTools COM 연동 템플릿(<code>optical_integrator.py</code>, <code>mtf_psf_analyzer.py</code>)과 2D Rosenbrock 함수 기반의 DLS vs. Adam 비교 데모(<code>dls_vs_adam_demo.py</code>)가 마련되어 있습니다. 이번 세션에서는 다음 세 가지 핵심 질문에 대한 기술적 해법을 도출했습니다.</p>
+        <ol>
+          <li>CODE V 최적화 알고리즘(<code>AUT</code>, <code>GS</code>)을 합법적·과학적으로 역공학(Reverse Engineering)하고 코드로 재현하는 방안</li>
+          <li>역공학 결과를 기반으로 Deep Learning / Machine Learning을 결합해 기존 CODE V 성능을 능가하는 개선 전략</li>
+          <li>데스크톱뿐 아니라 <strong>모바일 Antigravity</strong>에서도 본 프로젝트를 끊김 없이 이어가는 운영 방법 및 버전별 문서 이력 관리 체계</li>
+        </ol>
+      </section>
+
+      <section class="card" id="re-method">
+        <h2>2. CODE V 최적화 알고리즘 Reverse Engineering 방법론</h2>
+        <div class="callout">
+          <strong>핵심 원칙:</strong> 바이너리 디컴파일 대신, 공식 COM 인터페이스를 통한 <strong>입출력 궤적 기반 블랙박스/그레이박스 시스템 식별(System Identification)</strong> 방식을 채택합니다. 이는 법적 리스크가 없으며 확보한 궤적 데이터가 곧 ML 학습 데이터셋으로 직결됩니다.
+        </div>
+        <ul>
+          <li><strong>Step 1 — 1-Cycle Step Probing (<code>AUT; MXC 1; GO</code>):</strong> 매 1회 사이클마다 설계 변수 벡터 xₜ, 수차 벡터 fₜ, 제약 조건 cₜ, 실제 CODE V 이동 스텝 Δxₜ_CV를 JSON/CSV로 수집합니다.</li>
+          <li><strong>Step 2 — 역최적화(Inverse Optimization):</strong> 자체 미분 가능 광선추적기에서 구한 정확한 야코비안(Jₜ, Cₜ)을 대입해, 예측 스텝 Δx_DLS(λₜ, Dₜ)와 실제 스텝 Δxₜ_CV의 차이를 최소화함으로써 CODE V 내부의 유효 Damping 스케줄, 변수 스케일링(곡률 vs. 고차 비구면), Line Search 규칙을 정량 추정합니다.</li>
+          <li><strong>Step 3 — 통제 섭동 실험:</strong> Singlet → Doublet → Cooke Triplet → 6P Mobile Lens 순으로 등식 제약(EFL), 부등식 경계 충돌(ET 하한), 임계각(TIR) 근접 시 Active-Set 전환과 Step-halving 패턴을 프로파일링합니다.</li>
+        </ul>
+      </section>
+
+      <section class="card" id="repro-coding">
+        <h2>3. CODE V 알고리즘 재현 및 코딩 설계</h2>
+        <p>CODE V <code>AUT</code>의 강점은 단순 Penalty 방식이 아니라 <strong>Exact Lagrange Multiplier(KKT) + Active-Set + Adaptive Multiplicative Damping + Step Optimization(IMP)</strong>의 조합에 있습니다.</p>
+        <div class="formula-box">
+          [ JᵀJ + λ·diag(JᵀJ)   Cₐᵀ ] [ Δx ]   [ -Jᵀf ]<br />
+          [         Cₐ           0  ] [ μ  ] = [ -cₐ  ]
+        </div>
+        <h3>제안 디렉터리 아키텍처</h3>
+        <pre><code>src/
+├── raytracer/
+│   ├── seq_parser.py               # CODE V .seq 렌즈 파서/라이터
+│   ├── diff_raytracer.py           # PyTorch float64 미분 가능 순차 광선추적기 (jacrev)
+│   └── merit_function.py           # TRA RMS Spot, OPD, 물리 제약(EFL, TTL, CT/ET, CRA)
+├── optimizer/
+│   ├── codev_dls_repro.py          # KKT-DLS + Active-Set + Multiplicative Damping + IMP
+│   └── global_escape.py            # Escape Function 기반 Global Synthesis 재현
+├── reverse_engineering/
+│   ├── codev_trajectory_logger.py  # Windows CODE V COM 1-Cycle 궤적 수집기
+│   └── damping_identifier.py       # Δx_CV vs Δx_DLS 내부 파라미터 역추정
+└── ml_optimizer/
+    ├── l2o_damping_net.py          # Neural Damping &amp; Preconditioner (L2O)
+    ├── starting_point_gen.py       # CVAE / Diffusion 초기 렌즈 구조 생성
+    ├── surrogate_mtf.py            # Differentiable PSF/MTF &amp; RSoft/LightTools Surrogate
+    └── hybrid_pipeline.py          # AI 전역 제안 + KKT-DLS 정밀 수렴 파이프라인</code></pre>
+        <div class="callout warn">
+          <strong>수치 정밀도 주의사항:</strong> 고차 비구면 계수(A4 ~ A16)는 10⁻⁵ ~ 10⁻¹⁵ 범위로 분포하므로 <code>float32</code>에서는 수치 붕괴가 발생합니다. Ray Tracer와 KKT Solver 전 구간은 반드시 <strong><code>torch.float64</code></strong>로 구현해야 합니다.
+        </div>
+      </section>
+
+      <section class="card" id="ml-dl">
+        <h2>4. ML/DL 기반 성능 개선 4대 전략</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>CODE V DLS 한계</th>
+              <th>ML/DL 개선 방안</th>
+              <th>기대 성과</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>고차 비구면 간 강한 상관관계 (대각 Damping 한계)</td>
+              <td><strong>L2O Neural Damping / Low-Rank Preconditioner</strong> (궤적 모방 학습 + Unrolled 미세조정)</td>
+              <td>동일 Merit 도달 사이클 수 ≥ 30% 단축</td>
+            </tr>
+            <tr>
+              <td>초기값 민감도 &amp; <code>GS</code> 장시간 탐색</td>
+              <td><strong>CVAE / Diffusion 조건부 초기 구조 생성</strong> + 물리 투영 + KKT-DLS 정밀 수렴</td>
+              <td>전역 탐색 시간 수십 배 단축 및 신규 토폴로지 발굴</td>
+            </tr>
+            <tr>
+              <td>Large-Residual 2차 잔차항 무시 &amp; TIR 발산</td>
+              <td><strong>AutoDiff Hybrid 2nd-Order (L-BFGS/HVP)</strong> + Ray-Failure Barrier 분류기</td>
+              <td>광각/고차 비구면 수렴 안정성 향상</td>
+            </tr>
+            <tr>
+              <td>MTF 직접 최적화 지연 및 멀티피직스 단절</td>
+              <td><strong>Differentiable FFT PSF/MTF</strong> + RSoft/LightTools <strong>Neural Surrogate</strong></td>
+              <td>기하·회절·미광·센서(ISP) End-to-End 동시 최적화</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="card" id="mobile-agy">
+        <h2>5. 모바일 Antigravity 연속 작업 전략</h2>
+        <div class="grid-2">
+          <div class="mini-card">
+            <h4>방법 A: Remote Control (로컬 PC 연동)</h4>
+            <p><strong>용도:</strong> Windows PC의 CODE V COM API 실행 및 로컬 검증.<br />
+            <strong>설정:</strong> 데스크톱 <code>Settings &gt; Environments &gt; Enable Remote Control</code> 활성화 후 QR 스캔(<code>Keep computer awake</code> 권장).</p>
+          </div>
+          <div class="mini-card">
+            <h4>방법 B: Remote Agents (클라우드 + GitHub)</h4>
+            <p><strong>용도:</strong> PC가 꺼져 있어도 PyTorch 엔진, KKT-DLS, ML 모델 코딩·테스트 지속.<br />
+            <strong>설정:</strong> GitHub <code>optical-design-ai-optimization</code> 저장소를 <code>Create Project &gt; Add Resource &gt; GitHub</code>로 연결.</p>
+          </div>
+        </div>
+        <p style="margin-top: 12px;"><strong>권장 하이브리드 흐름:</strong> PC(또는 Remote Control)에서 CODE V <code>MXC 1</code> 궤적 데이터를 <code>data/</code>로 추출해 GitHub에 <code>push</code>하고, 이동 중 모바일(Remote Agents)에서는 클라우드 샌드박스에서 역공학 분석·최적화기·ML 코딩을 진행합니다.</p>
+      </section>
+
+      <section class="card" id="decisions">
+        <h2>6. 결정 사항 및 다음 버전 계획</h2>
+        <ul>
+          <li><strong>결정 1:</strong> PRD, 로드맵, 논의 기록을 <code>vMAJOR.MINOR.PATCH</code> 불변 파일로 <code>docs/</code>에 관리하고 HTML 포털(<code>docs/index.html</code>)로 통합한다.</li>
+          <li><strong>결정 2:</strong> Phase 1(PyTorch <code>float64</code> 미분 광선추적기) 또는 Phase 3(CODE V COM 궤적 로거) 중 우선순위를 확정해 착수한다.</li>
+          <li><strong>다음 버전 예정 (<code>v1.1.0</code>):</strong> Phase 1 구현 결과(야코비안 정밀도·Cooke Triplet 교차 검증 수치) 및 초기 역공학 실험 로그 반영.</li>
+        </ul>
+      </section>
+
+      <footer class="footer">
+        <span>Optical Design AI Optimization · Discussion v1.0.0</span>
+        <span><a href="../index.html">← 전체 문서 이력 허브로 돌아가기</a></span>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>
