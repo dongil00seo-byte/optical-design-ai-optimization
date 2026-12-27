@@ -1,0 +1,4 @@
+# Optional ML/DL dependencies for Phase 4 (L2O Neural Damping, CVAE/Diffusion, Surrogates)
+# Core Phase 1-3 differentiable ray tracing & KKT-DLS run natively with NumPy float64 Forward-Mode AD.
+-r requirements.txt
+torch>=2.3

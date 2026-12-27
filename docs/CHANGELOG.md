@@ -5,6 +5,18 @@
 
 ---
 
+## [v1.0.1] - 2026-12-27 (Phase 1 Completion & Daily Sync Setup)
+### Added
+- **일자별 동기화 체계**: [AGENTS.md](../AGENTS.md), [docs/daily/2026-12-27.md](./daily/2026-12-27.md), [docs/daily/daily_2026-12-27.html](./daily/daily_2026-12-27.html)
+- **Phase 1 미분 가능 광학 엔진 (`src/raytracer/`)**:
+  - `autodiff.py` (`float64` Forward-Mode AD `DualArray`), `lens_system.py` (CODE V `.seq` I/O), `presets.py` (4종 벤치마크), `diff_raytracer.py` (IFT 비구면 교점 + 3D Snell + OPD), `merit_function.py` (TRA/OPD + 물리 제약 야코비안)
+  - 검증 스위트 `tests/test_raytracer.py` (9/9 PASS) 및 `src/phase1_benchmark_demo.py`
+### Changed
+- `requirements.txt`에서 `pywin32`를 Windows 조건부로 분리해 모바일 Linux 클라우드 샌드박스 호환성 확보
+- `docs/index.html`에 일자별 동기화 로그 섹션 추가
+
+---
+
 ## [v1.0.0] - 2026-12-27
 ### Added
 - **문서 허브 포털**: [docs/index.html](./index.html) 및 반응형 공용 스타일시트 [docs/assets/style.css](./assets/style.css) 구축
