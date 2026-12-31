@@ -11,11 +11,11 @@
     <div class="topbar-inner">
       <div class="brand">
         <span>Optical Design AI Optimization</span>
-        <span class="badge primary">Docs Hub · v1.1.0</span>
+        <span class="badge primary">Docs Hub · v1.2.0</span>
       </div>
       <nav class="nav-links">
         <a href="./index.html" class="active">문서 허브</a>
-        <a href="./prd/PRD_v1.1.0.html">최신 PRD (v1.1.0)</a>
+        <a href="./prd/PRD_v1.2.0.html">최신 PRD (v1.2.0)</a>
         <a href="./roadmap/ROADMAP_v1.0.0.html">로드맵 (v1.0.0)</a>
         <a href="./discussions/discussion_v1.1.0.html">최신 논의 (v1.1.0)</a>
       </nav>
@@ -27,8 +27,8 @@
       <section class="hero">
         <div class="badge-row">
           <span class="badge primary">Versioned Engineering Portal</span>
-          <span class="badge accent">Latest Release: v1.1.0 (Phase 0–3 Done)</span>
-          <span class="badge">Updated: 2026-12-27</span>
+          <span class="badge accent">Latest Release: v1.2.0 (Phase 0–4 Done)</span>
+          <span class="badge">Updated: 2026-12-31</span>
         </div>
         <h1>CODE V 역공학 &amp; AI/ML 광학 최적화 — 문서 및 버전 이력 허브</h1>
         <p>PRD, 전체 개발 로드맵, 그리고 모든 기술 논의 HTML 스냅샷을 버전별로 불변 아카이빙하여 관리하는 프로젝트 문서 포털입니다. PC 브라우저와 모바일 환경 모두에서 오프라인·온라인으로 열람할 수 있습니다.</p>
@@ -38,12 +38,12 @@
         <div class="card" style="margin-bottom: 0;">
           <div class="badge-row" style="margin-bottom: 10px;">
             <span class="badge primary">PRD</span>
-            <span class="badge accent">v1.1.0</span>
+            <span class="badge accent">v1.2.0</span>
           </div>
           <h3 style="margin-top: 0;">제품 요구사항 정의서</h3>
-          <p>Phase 1~3 실증 결과(AD+IFT 9.12x, 6P 3.70um, 역공학 0.9975~1.0000) 반영 및 Phase 4 L2O 상세 스펙.</p>
-          <p><a href="./prd/PRD_v1.1.0.html"><strong>최신 v1.1.0 HTML 열기 →</strong></a><br />
-          <a href="./prd/PRD_v1.1.0.md">Markdown</a> · <a href="./prd/PRD_v1.0.0.html">v1.0.0</a> · <a href="./prd/VERSION_HISTORY.md">이력</a></p>
+          <p>Phase 4 실증 결과(L2O 6P 2.83 μm·사이클 34.3~66.7%↓, CVAE 33.4x↑, FFT MTF grad 6.1e-7) 반영.</p>
+          <p><a href="./prd/PRD_v1.2.0.html"><strong>최신 v1.2.0 HTML 열기 →</strong></a><br />
+          <a href="./prd/PRD_v1.2.0.md">Markdown</a> · <a href="./prd/PRD_v1.1.0.html">v1.1.0</a> · <a href="./prd/VERSION_HISTORY.md">이력</a></p>
         </div>
 
         <div class="card" style="margin-bottom: 0;">
@@ -83,9 +83,16 @@
           </thead>
           <tbody>
             <tr>
-              <td><span class="badge primary">v1.1.0</span></td>
-              <td>2026-12-27</td>
+              <td><span class="badge primary">v1.2.0</span></td>
+              <td>2026-12-31</td>
               <td><span class="badge accent">Active</span></td>
+              <td>Phase 4 AI/ML 최적화 엔진 구현 및 검증(L2O-DLS 6P 사이클 34.3~66.7% 단축, CVAE 33.4배 우위, FFT MTF Adjoint 6.1e-7, Multiphysics Surrogate) 반영</td>
+              <td><a href="./prd/PRD_v1.2.0.html">HTML</a> · <a href="./prd/PRD_v1.2.0.md">MD</a></td>
+            </tr>
+            <tr>
+              <td><span class="badge">v1.1.0</span></td>
+              <td>2026-12-27</td>
+              <td><span class="badge">Archived</span></td>
               <td>Phase 1~3 검증 결과(AD+IFT, SVD KKT-DLS Maratos 보정, 3대 역공학 코사인 0.9975~1.0000) 반영 및 Phase 4 L2O 스펙 구체화</td>
               <td><a href="./prd/PRD_v1.1.0.html">HTML</a> · <a href="./prd/PRD_v1.1.0.md">MD</a></td>
             </tr>
@@ -168,8 +175,14 @@
           </thead>
           <tbody>
             <tr>
-              <td><span class="badge primary">2026-12-27</span></td>
-              <td><span class="badge accent">Phase 0 · 1 · 2 · 3</span></td>
+              <td><span class="badge primary">2026-12-31</span></td>
+              <td><span class="badge accent">Phase 4 (Track A·B·C)</span></td>
+              <td>v1.2.0 발행, L2O-DLS(6P 2.83 μm·사이클 34.3~66.7%↓), CVAE(33.4x↑), FFT MTF Adjoint(6.1e-7), Hybrid Pipeline, <code>pytest</code> 28/28 PASS</td>
+              <td><a href="./daily/daily_2026-12-31.html">HTML</a> · <a href="./daily/2026-12-31.md">MD</a></td>
+            </tr>
+            <tr>
+              <td><span class="badge">2026-12-27</span></td>
+              <td><span class="badge">Phase 0 · 1 · 2 · 3</span></td>
               <td>v1.1.0 발행, Phase 1(AD 9.12x), Phase 2(6P 3.70 um, eq=8.6e-11), Phase 3(역공학 코사인 0.9975~1.0000, 4개 변수군 가중치 정확 복원, <code>pytest</code> 21/21 PASS)</td>
               <td><a href="./daily/daily_2026-12-27.html">HTML</a> · <a href="./daily/2026-12-27.md">MD</a></td>
             </tr>

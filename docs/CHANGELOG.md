@@ -5,6 +5,24 @@
 
 ---
 
+## [v1.2.0] - 2026-12-31 (Phase 4 Completion: AI/ML-Enhanced Optical Optimization)
+### Added
+- **Phase 4 AI/ML 광학 최적화 엔진 (`src/ml_optimizer/`)**:
+  - `l2o_damping_net.py` (**Track A**): 스케일 불변 특징 추출기, `float64` L2O Neural Damping MLP, 저랭크 2차 잔차 곡률 Preconditioner, Stage 1(모방 학습)/Stage 2(Unrolled 미세조정) 및 `L2ODLSOptimizer`
+  - `starting_point_gen.py` (**Track B**): 무차원 광학 스케일링, `float64` 조건부 VAE(`ConditionalLensGenerator`), SVD 물리 제약 다양체 투영(`project_to_feasible_manifold`)
+  - `surrogate_mtf.py` (**Track C**): Phase 1 `opd_waves` 기반 역전파 FFT PSF/MTF 엔진(`DifferentiableFFTMTF`) 및 RSoft/LightTools용 Multi-Scale RBF+Linear `MultiphysicsSurrogate`
+  - `hybrid_pipeline.py`: Track B → Track A → Track C Nullspace MTF/Multiphysics Polish 통합 파이프라인(`HybridOpticalPipeline`)
+  - `tests/test_ml_optimizer.py` (7개 추가 → 누적 `pytest` 28/28 PASS), `src/phase4_ml_benchmark_demo.py`, `data/reports/phase4_ml_benchmark.json`
+- **불변 버전 문서 `v1.2.0` 및 일일 동기화 로그 발행**:
+  - [PRD_v1.2.0.md](./prd/PRD_v1.2.0.md), [PRD_v1.2.0.html](./prd/PRD_v1.2.0.html) (기존 `v1.0.0`, `v1.1.0` 보존)
+  - [docs/daily/2026-12-31.md](./daily/2026-12-31.md), [docs/daily/daily_2026-12-31.html](./daily/daily_2026-12-31.html)
+### Verified
+- Track A (Mobile 6P `N=54`): 35사이클 Merit `7.507e-06 → 4.136e-06` (RMS `3.70 → 2.83 μm`), 목표 Merit 도달 사이클 **34.3% ~ 66.7% 단축** (PRD Gate ≥ 30% PASS)
+- Track B (미학습 `EFL=60mm, F/4, HFOV=18°`): CVAE + 투영 + KKT-DLS `merit=1.499e-04` (`16.78 μm`) vs 무작위 `5.011e-03` (`96.99 μm`) — **33.4배 우위**
+- Track C: `DifferentiableFFTMTF` Adjoint 그래디언트 오차 **`6.135e-07`**, `MultiphysicsSurrogate` 야코비안 오차 **`5.98e-09`**
+
+---
+
 ## [v1.1.0] - 2026-12-27 (Phase 3 Completion: Reverse Engineering & System ID)
 ### Added
 - **Phase 3 CODE V 역공학 & System ID (`src/reverse_engineering/`)**:

@@ -1,0 +1,52 @@
+{
+  "track_a_mobile_6p": {
+    "baseline_final_merit": 7.5074418651151135e-06,
+    "baseline_final_rms_um": 3.700571505939202,
+    "l2o_final_merit": 4.135873784352553e-06,
+    "l2o_final_rms_um": 2.833232554650135,
+    "l2o_max_eq_violation": 2.011293354087229e-09,
+    "cycle_reductions": {
+      "5.0e-05": {
+        "base_cycles": 13,
+        "l2o_cycles": 5,
+        "reduction_pct": 61.54
+      },
+      "2.0e-05": {
+        "base_cycles": 18,
+        "l2o_cycles": 6,
+        "reduction_pct": 66.67
+      },
+      "1.0e-05": {
+        "base_cycles": 29,
+        "l2o_cycles": 20,
+        "reduction_pct": 31.03
+      },
+      "7.6e-06": {
+        "base_cycles": 35,
+        "l2o_cycles": 23,
+        "reduction_pct": 34.29
+      }
+    }
+  },
+  "track_b_cvae_vs_random": {
+    "cvae_valid_ratio": 1.0,
+    "cvae_final_merit": 0.00014992591032645628,
+    "cvae_final_rms_um": 16.778666111953257,
+    "random_valid_ratio": 1.0,
+    "random_final_merit": 0.005011242525862222,
+    "random_final_rms_um": 96.987559621594
+  },
+  "track_c_and_hybrid": {
+    "fft_mtf_grad_rel_err": 6.134864313514397e-07,
+    "surrogate_rmse": {
+      "ghost_stray_index": 6.723205323408406e-06,
+      "rsoft_diff_efficiency": 0.0009723747114739789
+    },
+    "hybrid_final_rms_um": 15.750414931179883,
+    "hybrid_max_eq_violation": 7.216982567115338e-11,
+    "mtf50_before_polish": 0.11482959461514834,
+    "mtf50_after_polish": 0.11482959461386572,
+    "ghost_before_polish": 0.09877672976723624,
+    "ghost_after_polish": 0.09877672976723624
+  }
+}

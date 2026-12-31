@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daily Sync Log 2026-12-31 — Optical Design AI Optimization</title>
+  <link rel="stylesheet" href="../assets/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span>Optical Design AI Optimization</span>
+        <span class="badge primary">Daily Log · 2026-12-31</span>
+      </div>
+      <nav class="nav-links">
+        <a href="../index.html">문서 허브</a>
+        <a href="../prd/PRD_v1.2.0.html">PRD v1.2.0</a>
+        <a href="../roadmap/ROADMAP_v1.0.0.html">개발 로드맵</a>
+        <a href="../discussions/discussion_v1.1.0.html">논의 기록</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="layout single-col">
+    <main class="main">
+      <section class="hero">
+        <div class="badge-row">
+          <span class="badge primary">Daily Sync Log</span>
+          <span class="badge accent">Date: 2026-12-31</span>
+          <span class="badge">Phase 4 Completed · v1.2.0</span>
+        </div>
+        <h1>2026-12-31 일일 동기화 리포트 (PC ↔ 모바일 공유)</h1>
+        <p><strong>Phase 4 AI/ML 광학 최적화 엔진 (<code>src/ml_optimizer/</code>)</strong> 전체 트랙(L2O Neural Damping · 조건부 CVAE 초기 구조 제안기 · 미분 가능 FFT PSF/MTF &amp; 멀티피직스 Surrogate · End-to-End Hybrid Pipeline) 구현과 검증(<code>pytest</code> 28/28 PASS), 그리고 <code>PRD_v1.2.0</code> 발행을 완료했습니다.</p>
+      </section>
+
+      <section class="card">
+        <h2>1. Track A — Mobile 6P (N=54) L2O-DLS 수렴 가속 결과</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>최적화기</th>
+              <th>35 사이클 Merit</th>
+              <th>평균 RMS Spot</th>
+              <th>등식 제약 오차</th>
+              <th>목표 도달 사이클 단축 (PRD ≥ 30%)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Standard CODE V KKT-DLS</td>
+              <td><code>7.507e-06</code></td>
+              <td><code>3.70 μm</code></td>
+              <td><code>8.62e-11</code></td>
+              <td>기준 (<code>5e-5</code>: 13 / <code>2e-5</code>: 18 / <code>7.6e-6</code>: 35)</td>
+            </tr>
+            <tr>
+              <td><strong>L2O-DLS (Track A)</strong></td>
+              <td><span class="badge accent">4.136e-06 (1.81x↓)</span></td>
+              <td><strong><code>2.83 μm</code></strong></td>
+              <td><code>2.01e-09</code></td>
+              <td><strong><code>5e-5</code>: 61.5%↓ · <code>2e-5</code>: 66.7%↓ · <code>7.6e-6</code>: 34.3%↓</strong></td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="card">
+        <h2>2. Track B (CVAE) &amp; Track C (FFT MTF · Multiphysics) 검증 결과</h2>
+        <ul>
+          <li><strong>Track B (미학습 <code>EFL=60mm, F/4, HFOV=18°</code>)</strong>: CVAE + SVD 투영 + KKT-DLS <strong><code>merit=1.499e-04</code> (RMS <code>16.78 μm</code>, <code>eq=1.49e-11</code>)</strong> vs 무작위 초기화 <code>merit=5.011e-03</code> (RMS <code>96.99 μm</code>) — <strong>Merit 33.4배 우위</strong>.</li>
+          <li><strong>Track C (<code>DifferentiableFFTMTF</code>)</strong>: 이상적 무수차 Strehl <code>1.000000</code>, 유한차분 대비 역전파 Adjoint 그래디언트 상대 오차 <strong><code>6.135e-07</code></strong>.</li>
+          <li><strong>Track C (<code>MultiphysicsSurrogate</code>)</strong>: RMSE <code>ghost=6.72e-6</code>, <code>rsoft_eff=9.72e-4</code>, 해석적 야코비안 오차 <strong><code>5.98e-09</code></strong>.</li>
+          <li><strong>Hybrid Pipeline (Track B + A + C)</strong>: <code>rms=15.75 μm</code>, <code>eq=7.22e-11</code>, <code>.seq</code> 왕복 파싱 검증 완료.</li>
+        </ul>
+      </section>
+
+      <footer class="footer">
+        <span><a href="./2026-12-31.md">Markdown 원본 보기</a> · <a href="./daily_2026-12-27.html">이전 로그 (2026-12-27)</a></span>
+        <span><a href="../index.html">문서 허브로 돌아가기</a></span>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>

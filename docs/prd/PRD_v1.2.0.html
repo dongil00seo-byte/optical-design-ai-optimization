@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PRD v1.2.0 — Optical Design AI Optimization</title>
+  <link rel="stylesheet" href="../assets/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span>Optical Design AI Optimization</span>
+        <span class="badge primary">PRD · v1.2.0</span>
+      </div>
+      <nav class="nav-links">
+        <a href="../index.html">문서 허브</a>
+        <a href="./PRD_v1.2.0.html" class="active">PRD v1.2.0</a>
+        <a href="../roadmap/ROADMAP_v1.0.0.html">개발 로드맵</a>
+        <a href="../discussions/discussion_v1.1.0.html">논의 기록</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="layout single-col">
+    <main class="main">
+      <section class="hero">
+        <div class="badge-row">
+          <span class="badge primary">Product Requirements Document</span>
+          <span class="badge accent">v1.2.0 · Active (Phase 0–4 Verified)</span>
+          <span class="badge">Updated: 2026-12-31</span>
+        </div>
+        <h1>CODE V 최적화 알고리즘 역공학 및 AI/ML 기반 광학 최적화 엔진 개발 (PRD v1.2.0)</h1>
+        <p>Phase 4(<code>src/ml_optimizer/</code>)의 Track A(L2O Neural Damping), Track B(조건부 CVAE 초기 구조 제안기), Track C(미분 가능 FFT PSF/MTF &amp; 멀티피직스 Surrogate) 및 통합 파이프라인 검증 결과를 반영한 개정판입니다. 이전 버전(<a href="./PRD_v1.1.0.html">v1.1.0</a>, <a href="./PRD_v1.0.0.html">v1.0.0</a>)은 불변 보존됩니다.</p>
+      </section>
+
+      <section class="card">
+        <h2>v1.1.0 → v1.2.0 핵심 변경 내역 (Phase 4 달성 요약)</h2>
+        <ul>
+          <li><strong>Track A (<code>l2o_damping_net.py</code>)</strong>: 순수 <code>float64</code> 스케일 불변 L2O 신경망 + 저랭크 2차 잔차 곡률 Preconditioner + SVD KKT-DLS 결합. Mobile 6P(N=54) 기준 동일 35사이클 Merit <strong><code>7.507e-06 → 4.136e-06</code> (RMS <code>3.70 → 2.83 μm</code>)</strong>, 목표 Merit 도달 사이클 <strong>34.3% ~ 66.7% 단축</strong> (PRD 기준 ≥ 30% 초과 달성).</li>
+          <li><strong>Track B (<code>starting_point_gen.py</code>)</strong>: 무차원 광학 스케일링 + <code>float64</code> 조건부 VAE + SVD 제약 다양체 투영 결합. 미학습 스펙(EFL=60mm, F/4, HFOV=18°) 기준 무작위 초기화 대비 <strong>33.4배 낮은 Merit (<code>1.499e-04</code> vs <code>5.011e-03</code>)</strong>, 유효 광선율 100%, <code>eq=1.49e-11</code>.</li>
+          <li><strong>Track C (<code>surrogate_mtf.py</code>, <code>hybrid_pipeline.py</code>)</strong>: Phase 1 <code>opd_waves</code> 기반 역전파 FFT PSF/MTF 엔진(그래디언트 상대 오차 <strong><code>6.135e-07</code></strong>, 무수차 Strehl <code>1.000000</code>) 및 RSoft/LightTools용 Multi-Scale RBF+Linear Surrogate(야코비안 오차 <strong><code>5.98e-09</code></strong>) 완성.</li>
+        </ul>
+      </section>
+
+      <section class="card">
+        <h2>Phase 0 ~ Phase 4 누적 KPI 검증 현황</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>단계</th>
+              <th>핵심 모듈</th>
+              <th>PRD KPI 기준</th>
+              <th>실측 결과 (v1.2.0)</th>
+              <th>상태</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Phase 1</strong></td>
+              <td><code>src/raytracer/</code></td>
+              <td>야코비안 오차 &lt; 1e-8</td>
+              <td>Cooke <code>6.16e-10</code> / 6P <code>1.30e-09</code> (9.05x↑)</td>
+              <td><span class="badge accent">PASS</span></td>
+            </tr>
+            <tr>
+              <td><strong>Phase 2</strong></td>
+              <td><code>src/optimizer/</code></td>
+              <td>제약 오차 &lt; 1e-5, 베이스라인 우위</td>
+              <td>6P <code>3.70 μm</code> (<code>eq=8.6e-11</code>, L-BFGS 대비 74x↑)</td>
+              <td><span class="badge accent">PASS</span></td>
+            </tr>
+            <tr>
+              <td><strong>Phase 3</strong></td>
+              <td><code>src/reverse_engineering/</code></td>
+              <td>코사인 유사도 ≥ 0.95</td>
+              <td>Regime A <code>1.0000</code> / B <code>0.9994</code> / C <code>0.9975</code></td>
+              <td><span class="badge accent">PASS</span></td>
+            </tr>
+            <tr>
+              <td><strong>Phase 4</strong></td>
+              <td><code>src/ml_optimizer/</code></td>
+              <td>6P 사이클 ≥ 30% 단축, 생성형 우위</td>
+              <td><strong>6P <code>2.83 μm</code>, 34.3~66.7%↓, CVAE 33.4x↑, MTF grad <code>6.1e-7</code></strong></td>
+              <td><span class="badge accent">PASS</span></td>
+            </tr>
+            <tr>
+              <td><strong>Phase 5</strong></td>
+              <td>CODE V / LightTools 교차 검증</td>
+              <td><code>.seq</code> 상용 SW 교차 검증</td>
+              <td>다음 착수 대상</td>
+              <td><span class="badge primary">NEXT</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <footer class="footer">
+        <span><a href="./PRD_v1.2.0.md">Markdown 원본 보기</a> · <a href="./VERSION_HISTORY.md">PRD 버전 이력</a></span>
+        <span><a href="../index.html">문서 허브로 돌아가기</a></span>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>
