@@ -5,6 +5,19 @@
 
 ---
 
+## [v2.0.0] - 2027-01-01 (Phase 5 Final Benchmark Report & Next-Gen PRD v2.0.0)
+### Added
+- **종합 벤치마크 HTML 리포트 & CODE V `.seq` 교차 검증 산출물**:
+  - [docs/reports/benchmark_v1.0.0.html](./reports/benchmark_v1.0.0.html): Phase 1–4 전 구간 실측 성능, Mobile 6P 수렴 곡선 SVG, 다파장 FFT MTF vs 회절한계 SVG, Phase 3 역공학 변수군 가중치 SVG 및 CODE V `.seq` 원클릭 복사 뷰어 포함
+  - `src/phase5_report_builder.py` 및 raw 데이터 스냅샷 `data/reports/benchmark_v1.0.0_data.json`
+  - 상용 CODE V / LightTools 교차 검증용 `.seq` 3종 내보내기 (`data/exports/mobile_6p_l2o_dls.seq`, `mobile_6p_kkt_dls.seq`, `cooke_60mm_hybrid_ai.seq`)
+  - `tests/test_phase5_report.py` (2개 추가 → 누적 `pytest` 30/30 PASS)
+- **차세대 `PRD_v2.0.0` 발행** (기존 `v1.0.0`, `v1.1.0`, `v1.2.0` 불변 보존):
+  - [PRD_v2.0.0.md](./prd/PRD_v2.0.0.md), [PRD_v2.0.0.html](./prd/PRD_v2.0.0.html): 자유곡면(XY Poly/Zernike/Forbes Q), 편광·다층 박막 3D $P$-Matrix & Vector PSF/MTF, 공차 민감도·Active Alignment 보상기·As-Built MTF 동시 최적화, 상용 SW Closed-Loop 교차 검증 및 Phase 6–9 로드맵 정의
+- **일자별 동기화 로그**: [docs/daily/2027-01-01.md](./daily/2027-01-01.md), [docs/daily/daily_2027-01-01.html](./daily/daily_2027-01-01.html)
+
+---
+
 ## [v1.2.0] - 2026-12-31 (Phase 4 Completion: AI/ML-Enhanced Optical Optimization)
 ### Added
 - **Phase 4 AI/ML 광학 최적화 엔진 (`src/ml_optimizer/`)**:

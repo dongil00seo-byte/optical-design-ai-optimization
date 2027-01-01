@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PRD v2.0.0 — Optical Design AI Optimization</title>
+  <link rel="stylesheet" href="../assets/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span>Optical Design AI Optimization</span>
+        <span class="badge primary">PRD · v2.0.0</span>
+      </div>
+      <nav class="nav-links">
+        <a href="../index.html">문서 허브</a>
+        <a href="./PRD_v2.0.0.html" class="active">PRD v2.0.0</a>
+        <a href="../reports/benchmark_v1.0.0.html">종합 벤치마크 v1.0.0</a>
+        <a href="../roadmap/ROADMAP_v1.0.0.html">개발 로드맵</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <h3>PRD v2.0.0</h3>
+      <ul class="toc">
+        <li><a href="#bg">1. v1.x 성과 &amp; 전환 배경</a></li>
+        <li><a href="#fr-freeform">2.1 자유곡면(Freeform)</a></li>
+        <li><a href="#fr-pol">2.2 편광 &amp; 다층 박막</a></li>
+        <li><a href="#fr-tol">2.3 공차 민감도 &amp; As-Built</a></li>
+        <li><a href="#fr-val">2.4 상용 SW Closed-Loop</a></li>
+        <li><a href="#kpi">3. v2.0 성공 지표 (KPI)</a></li>
+        <li><a href="#roadmap">4. Phase 6–9 마일스톤</a></li>
+      </ul>
+    </aside>
+
+    <main class="main">
+      <section class="hero">
+        <div class="badge-row">
+          <span class="badge primary">Product Requirements Document · Major Release</span>
+          <span class="badge accent">v2.0.0 · Active Specification</span>
+          <span class="badge">Date: 2027-01-01</span>
+        </div>
+        <h1>자유곡면 · 편광 · 공차 민감도(As-Built MTF) 통합 AI 광학 최적화 플랫폼 (PRD v2.0.0)</h1>
+        <p>v1.x(Phase 0–5)에서 검증 완료된 회전 대칭 공칭(Nominal) 최적화 엔진(<a href="../reports/benchmark_v1.0.0.html">종합 벤치마크 v1.0.0</a>)을 기반으로, 차세대 폴디드 카메라·AR/VR Pancake·양산 수율 최적화로 확장하기 위한 v2.0 아키텍처 요구사항 정의서입니다. 이전 버전(<a href="./PRD_v1.2.0.html">v1.2.0</a>, <a href="./PRD_v1.1.0.html">v1.1.0</a>, <a href="./PRD_v1.0.0.html">v1.0.0</a>)은 불변 보존됩니다.</p>
+      </section>
+
+      <section id="bg" class="card">
+        <h2>1. v1.x 완료 성과 및 v2.0 전환 배경</h2>
+        <p>v1.x는 순수 <code>float64</code> Forward-Mode AD+IFT(9.05x↑, 오차 <code>1.30e-09</code>), SVD KKT-DLS(Mobile 6P <code>3.70 μm</code>), 3대 통제 역공학(코사인 <code>0.9975~1.0000</code>), 그리고 L2O-DLS(<strong>6P <code>2.83 μm</code> · 사이클 34.3~66.7%↓</strong>)·CVAE(<strong>33.4배 우위</strong>)·Differentiable FFT MTF(<strong>Adjoint 오차 <code>6.14e-07</code></strong>)의 모든 KPI를 달성했습니다.</p>
+        <div class="callout">
+          <strong>Why Major v2.0?</strong> 실제 양산 카메라 모듈(7P/8P, Folded Periscope) 및 AR/VR Pancake 광학계는 <strong>① 비회전 대칭 자유곡면</strong>, <strong>② 편광·박막 고스트 제어</strong>, <strong>③ 조립·금형 공차 하의 As-Built MTF 수율(Active Alignment 포함)</strong>이 핵심 병목이므로 공칭 회전대칭 엔진에서 차세대 물리-양산 통합 엔진으로 패러다임을 확장합니다.
+        </div>
+      </section>
+
+      <section id="fr-freeform" class="card">
+        <h2>2.1 FR-2.1: 자유곡면(Freeform) &amp; 3D 비대칭 좌표계 광선추적</h2>
+        <ul>
+          <li><strong>지원 표면 (`src/raytracer/freeform.py`)</strong>: XY Polynomial, Fringe/Noll Zernike(37항), Forbes Q-type(<code>Q_bfs</code>, <code>Q_con</code>) 표면 Sag 및 2D 표면 법선 <code>float64</code> AD + Exact IFT 구현.</li>
+          <li><strong>3D Decenter / Tilt &amp; 반사 폴딩</strong>: CODE V 규약(<code>XDE/YDE/ZDE/ADE/BDE/CDE</code>, <code>DAR</code>) 호환 강체 변환 및 <code>REFL</code> 미러·프리즘 폴디드 광학계 추적.</li>
+          <li><strong>자유곡면 제조성 제약</strong>: 국부 주곡률, 최대 경사각(Local Slope), 가공 변곡점 제한을 미분 가능 부등식 제약으로 편입.</li>
+        </ul>
+      </section>
+
+      <section id="fr-pol" class="card">
+        <h2>2.2 FR-2.2: 편광(Polarization) &amp; 다층 박막(Thin-Film) 3D 추적</h2>
+        <ul>
+          <li><strong>3D Polarization Ray Tracing (`src/raytracer/polarization.py`)</strong>: Chipman 3×3 <code>P</code>-Matrix 광선별 전파, Fresnel <code>s/p</code> 투과·반사, Diattenuation 및 Retardance 계산.</li>
+          <li><strong>다층 박막 &amp; 지연판</strong>: 임의 <code>L</code>-층 박막 Characteristic Matrix, QWP/HWP, 선형/반사형 편광자(PBS/DBEF) Jones 연산자 지원.</li>
+          <li><strong>Vector PSF/MTF &amp; 편광 고스트</strong>: 2성분 벡터 동공 <code>(E_x, E_y)</code> 기반 Vector FFT PSF/MTF 확장 및 Pancake 누설 고스트 억제 손실 통합.</li>
+        </ul>
+      </section>
+
+      <section id="fr-tol" class="card">
+        <h2>2.3 FR-2.3: 공차 민감도 &amp; As-Built MTF 동시 최적화</h2>
+        <ul>
+          <li><strong>해석적 공차 민감도 (`src/tolerance/`)</strong>: 곡률·두께·Tilt/Decenter·굴절률·비구면 형상 오차에 대한 1차·2차 민감도 야코비안 <code>S_tol = df/dδ</code>를 단일 AD 패스로 산출.</li>
+          <li><strong>미분 가능 Active Alignment(AA) 보상기 내장</strong>: 센서 Focus/Tilt/Shift 보상 후 잔여 수차(Post-AA Residual)의 민감도를 직접 최소화.</li>
+          <li><strong>As-Built 수율 동시 최적화</strong>: 공칭 Merit + RSS 공차 민감도 페널티 + Soft-Quantile(CVaR 90%) Monte Carlo As-Built MTF 손실을 KKT-DLS / L2O-DLS에 결합.</li>
+        </ul>
+      </section>
+
+      <section id="fr-val" class="card">
+        <h2>2.4 FR-2.4 &amp; FR-2.5: 상용 SW Closed-Loop 교차 검증 &amp; LLM Wiki 연계</h2>
+        <ul>
+          <li><strong>CODE V `.seq` 자동 양방향 검증</strong>: `data/exports/*.seq`를 Windows CODE V COM으로 로드해 EFL/Spot/MTF/TOR 자동 대조 리포트 생성.</li>
+          <li><strong>Active-Learning Surrogate &amp; 실측 L2O 파인튜닝</strong>: 불확실성 기반 LightTools(미광)·RSoft(회절) 선별 샘플링 및 실 CODE V 궤적 기반 L2O 재학습.</li>
+          <li><strong>LLM Wiki 지식 카드 출력</strong>: 최적화 실행마다 스펙·활성 제약·As-Built MTF·트레이드오프 요약을 표준 Markdown/YAML 카드로 자동 생성.</li>
+        </ul>
+      </section>
+
+      <section id="kpi" class="card">
+        <h2>3. v2.0.0 성공 지표 (KPIs &amp; Acceptance Criteria)</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>KPI 영역</th>
+              <th>목표 기준</th>
+              <th>검증 방법</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>자유곡면 정밀도</strong></td>
+              <td>XY Poly(6차) · Zernike(37항) 교점 및 야코비안 오차 <strong>&lt; 1e-8</strong></td>
+              <td>FD 대조 + CODE V `.seq` 교차 검증</td>
+            </tr>
+            <tr>
+              <td><strong>편광 추적 정합성</strong></td>
+              <td>다층 박막 Fresnel 및 Pancake QWP/PBS 상태 오차 <strong>&lt; 1e-6</strong></td>
+              <td>이론 Jones/Mueller + CODE V <code>POL</code></td>
+            </tr>
+            <tr>
+              <td><strong>공차 민감도 저감</strong></td>
+              <td>공칭 MTF 손실 ≤ 3%p 이내에서 <strong>As-Built 90% MTF@100lp/mm ≥ +15%p 향상</strong></td>
+              <td>500-Trial Monte Carlo + AA 보상기</td>
+            </tr>
+            <tr>
+              <td><strong>상용 SW 교차 검증</strong></td>
+              <td>Exported `.seq`의 CODE V 실측 EFL/Spot/MTF 대비 편차 <strong>&lt; 1%</strong></td>
+              <td>Windows CODE V COM 자동 리포트</td>
+            </tr>
+            <tr>
+              <td><strong>L2O 자유곡면 가속</strong></td>
+              <td>자유곡면·공차 통합(N ≥ 80) 목표 Merit 도달 사이클 <strong>≥ 30% 단축</strong></td>
+              <td><code>benchmark_v2.0.0.html</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="roadmap" class="card">
+        <h2>4. v2.0 단계별 개발 마일스톤 (Phase 6 ~ Phase 9)</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Phase</th>
+              <th>예상 기간</th>
+              <th>핵심 산출물</th>
+              <th>완료 게이트</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="badge primary">Phase 6</span></td>
+              <td>3주</td>
+              <td><code>src/raytracer/freeform.py</code> (XY Poly, Zernike, Forbes Q, 3D Tilt/Decenter)</td>
+              <td>AD vs FD &lt; 1e-8, Periscope/HUD 프리셋</td>
+            </tr>
+            <tr>
+              <td><span class="badge primary">Phase 7</span></td>
+              <td>3주</td>
+              <td><code>src/raytracer/polarization.py</code> (3D P-Matrix, Thin-Film, Vector FFT MTF)</td>
+              <td>Pancake 고스트 및 Vector MTF 정합성</td>
+            </tr>
+            <tr>
+              <td><span class="badge primary">Phase 8</span></td>
+              <td>4주</td>
+              <td><code>src/tolerance/</code> (해석적 공차 민감도, AA 보상기, As-Built MTF 동시 최적화)</td>
+              <td>6P As-Built 90% MTF ≥ +15%p 향상</td>
+            </tr>
+            <tr>
+              <td><span class="badge primary">Phase 9</span></td>
+              <td>2주</td>
+              <td><code>src/validation/codev_cross_validator.py</code>, Active-Learning, LLM Wiki 출력기</td>
+              <td>CODE V / LightTools 실측 편차 &lt; 1%</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <footer class="footer">
+        <span><a href="./PRD_v2.0.0.md">Markdown 원본 보기</a> · <a href="./VERSION_HISTORY.md">PRD 버전 이력</a></span>
+        <span><a href="../reports/benchmark_v1.0.0.html">종합 벤치마크 v1.0.0 보기</a> · <a href="../index.html">문서 허브</a></span>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daily Sync Log 2027-01-01 — Optical Design AI Optimization</title>
+  <link rel="stylesheet" href="../assets/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span>Optical Design AI Optimization</span>
+        <span class="badge primary">Daily Log · 2027-01-01</span>
+      </div>
+      <nav class="nav-links">
+        <a href="../index.html">문서 허브</a>
+        <a href="../prd/PRD_v2.0.0.html">PRD v2.0.0</a>
+        <a href="../reports/benchmark_v1.0.0.html">종합 벤치마크 v1.0.0</a>
+        <a href="../roadmap/ROADMAP_v1.0.0.html">개발 로드맵</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="layout single-col">
+    <main class="main">
+      <section class="hero">
+        <div class="badge-row">
+          <span class="badge primary">Daily Sync Log</span>
+          <span class="badge accent">Date: 2027-01-01</span>
+          <span class="badge">Phase 5 Complete · PRD v2.0.0 Released</span>
+        </div>
+        <h1>2027-01-01 일일 동기화 리포트 (PC ↔ 모바일 공유)</h1>
+        <p><strong>Phase 5 종합 벤치마크 HTML 리포트</strong>(<a href="../reports/benchmark_v1.0.0.html"><code>benchmark_v1.0.0.html</code></a>), 상용 CODE V 교차 검증용 <code>.seq</code> 3종 내보내기, 그리고 차세대 확장안 <strong><code>PRD_v2.0.0</code></strong>(자유곡면 · 편광 · 공차 민감도/As-Built MTF) 발행을 완료했습니다.</p>
+      </section>
+
+      <section class="card">
+        <h2>1. 주요 산출물</h2>
+        <ul>
+          <li><strong>종합 벤치마크 리포트:</strong> <a href="../reports/benchmark_v1.0.0.html"><code>docs/reports/benchmark_v1.0.0.html</code></a> (SVG 수렴 곡선 · 다파장 FFT MTF · 역공학 가중치 복원 차트 및 원클릭 <code>.seq</code> 복사 뷰어 내장)</li>
+          <li><strong>재현 빌더 &amp; 스냅샷:</strong> <code>src/phase5_report_builder.py</code>, <code>data/reports/benchmark_v1.0.0_data.json</code></li>
+          <li><strong>CODE V 교차 검증 <code>.seq</code> 3종:</strong> <code>mobile_6p_l2o_dls.seq</code> (RMS 2.83 μm, MTF@100=0.233), <code>mobile_6p_kkt_dls.seq</code> (RMS 3.70 μm), <code>cooke_60mm_hybrid_ai.seq</code> (RMS 15.75 μm)</li>
+          <li><strong>차세대 PRD v2.0.0:</strong> <a href="../prd/PRD_v2.0.0.html"><code>PRD_v2.0.0.html</code></a> · <a href="../prd/PRD_v2.0.0.md"><code>PRD_v2.0.0.md</code></a> (Phase 6–9 자유곡면·편광·공차 민감도·Closed-Loop 검증 계획)</li>
+        </ul>
+      </section>
+
+      <section class="card">
+        <h2>2. 검증 및 다음 액션</h2>
+        <ul>
+          <li><strong>테스트:</strong> <code>pytest</code> 누적 <strong>30/30 PASS</strong> (<code>tests/test_phase5_report.py</code> 포함).</li>
+          <li><strong>Windows CODE V PC:</strong> <code>data/exports/mobile_6p_l2o_dls.seq</code> 교차 검증 및 실측 궤적 수집.</li>
+          <li><strong>v2.0 개발 착수:</strong> Phase 6 자유곡면(XY Poly/Zernike/Forbes Q + 3D Tilt/Decenter) 엔진 구현.</li>
+        </ul>
+      </section>
+
+      <footer class="footer">
+        <span><a href="./2027-01-01.md">Markdown 원본 보기</a> · <a href="./daily_2026-12-31.html">이전 로그 (2026-12-31)</a></span>
+        <span><a href="../index.html">문서 허브로 돌아가기</a></span>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>

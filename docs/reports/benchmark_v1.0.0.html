@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>종합 벤치마크 리포트 v1.0.0 — Optical Design AI Optimization</title>
+  <link rel="stylesheet" href="../assets/style.css" />
+  <style>
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .kpi-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+    }
+    .kpi-label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+    .kpi-value {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--primary);
+      margin: 4px 0 2px;
+    }
+    .kpi-sub {
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+    .seq-box {
+      background: var(--code-bg);
+      color: var(--code-text);
+      padding: 16px;
+      border-radius: 10px;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px;
+      line-height: 1.5;
+      max-height: 320px;
+    }
+    .copy-btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .copy-btn:hover { opacity: 0.9; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span>Optical Design AI Optimization</span>
+        <span class="badge primary">Benchmark Report · v1.0.0</span>
+      </div>
+      <nav class="nav-links">
+        <a href="../index.html">문서 허브</a>
+        <a href="../prd/PRD_v2.0.0.html">PRD v2.0.0</a>
+        <a href="./benchmark_v1.0.0.html" class="active">종합 벤치마크 v1.0.0</a>
+        <a href="../roadmap/ROADMAP_v1.0.0.html">개발 로드맵</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <h3>Report Contents</h3>
+      <ul class="toc">
+        <li><a href="#exec">1. 핵심 KPI 요약</a></li>
+        <li><a href="#phase1">2. Phase 1: float64 AD+IFT</a></li>
+        <li><a href="#phase2-4a">3. Mobile 6P 최적화 비교 (Track A)</a></li>
+        <li><a href="#mtf">4. 회절 FFT PSF/MTF 분석 (Track C)</a></li>
+        <li><a href="#phase3">5. CODE V 역공학 (System ID)</a></li>
+        <li><a href="#trackb">6. CVAE 생성형 제안 (Track B)</a></li>
+        <li><a href="#crossval">7. CODE V / LightTools 교차 검증</a></li>
+      </ul>
+    </aside>
+
+    <main class="main">
+      <section class="hero">
+        <div class="badge-row">
+          <span class="badge primary">Phase 5 Final Benchmark Report</span>
+          <span class="badge accent">v1.0.0 · All PRD v1.x Gates PASSED</span>
+          <span class="badge">Generated: 2027-01-01</span>
+        </div>
+        <h1>CODE V 역공학 · KKT-DLS · AI/ML 광학 최적화 종합 벤치마크 리포트</h1>
+        <p>Phase 1(<code>float64</code> Forward-Mode AD+IFT)부터 Phase 2(SVD KKT-DLS), Phase 3(System ID), Phase 4(L2O Neural Damping · CVAE · Differentiable FFT MTF · Multiphysics Surrogate)까지의 전 구간 실측 성능과 상용 CODE V 교차 검증용 <code>.seq</code> 산출물을 통합 정리했습니다.</p>
+      </section>
+
+      <section id="exec" class="kpi-grid">
+        <div class="kpi-box">
+          <div class="kpi-label">Mobile 6P Final RMS (L2O)</div>
+          <div class="kpi-value">2.83 μm</div>
+          <div class="kpi-sub">초기 110.28 μm → KKT-DLS 3.70 μm → L2O 2.83 μm</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">L2O Cycle Reduction</div>
+          <div class="kpi-value">34.3% ~ 66.7%</div>
+          <div class="kpi-sub">PRD 기준 ≥ 30% 초과 달성 (7.6e-6: 35→23 cyc)</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">CVAE vs Random Gain</div>
+          <div class="kpi-value">33.4x</div>
+          <div class="kpi-sub">미학습 60mm f/4: 16.78 μm vs 96.99 μm</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">System ID &amp; AD Precision</div>
+          <div class="kpi-value">0.9975 ~ 1.000</div>
+          <div class="kpi-sub">역공학 코사인 유사도 · AD 오차 1.30e-09 (9.05x↑)</div>
+        </div>
+      </section>
+
+      <section id="phase1" class="card">
+        <h2>2. Phase 1: <code>float64</code> 미분 가능 광학 엔진 정밀도 및 속도</h2>
+        <p>광학 설계의 잔차 수(<code>M ≫ N</code>) 특성에 최적화된 순수 NumPy <code>float64</code> 벡터화 Forward-Mode AD(<code>DualArray</code>)와 짝수 비구면(<code>A4 ~ A10</code>) 교점용 Exact Implicit Function Theorem(IFT)의 유한차분(FD) 대비 검증 결과입니다.</p>
+        <table>
+          <thead>
+            <tr>
+              <th>벤치마크 모델</th>
+              <th>변수 수 (N)</th>
+              <th>잔차 수 (M)</th>
+              <th>AD 패스</th>
+              <th>FD 패스</th>
+              <th>가속비</th>
+              <th>AD vs FD 오차 (Gate &lt; 1e-8)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Cooke Triplet 50mm f/4</strong></td>
+              <td>12</td>
+              <td>342</td>
+              <td>33.0 ms</td>
+              <td>50.2 ms</td>
+              <td>1.52x</td>
+              <td><span class="badge accent">6.063e-10 (PASS)</span></td>
+            </tr>
+            <tr>
+              <td><strong>Mobile 6P Even-Asphere F/2.0</strong></td>
+              <td>54</td>
+              <td>342</td>
+              <td>92.5 ms</td>
+              <td>836.5 ms</td>
+              <td><strong>9.05x</strong></td>
+              <td><span class="badge accent">1.302e-09 (PASS)</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="phase2-4a" class="card">
+        <h2>3. Mobile 6P (N=54) 최적화기 통합 비교 — Phase 2 vs Phase 4 Track A</h2>
+        <p>동일한 초기 Mobile 6P 10차 비구면 렌즈(초기 Merit <code>1.050e-02</code>, 평균 RMS Spot <code>110.28 μm</code>)와 18개 물리 제약(EFL=4.5mm 등식, TTL≤6.0mm, BFL≥0.5mm, 유리/공기 CT·ET, CRA≤35°) 하에서 4종 최적화기를 비교했습니다.</p>
+        <table>
+          <thead>
+            <tr>
+              <th>최적화기</th>
+              <th>스텝</th>
+              <th>소요 시간</th>
+              <th>최종 Merit</th>
+              <th>평균 RMS Spot</th>
+              <th>MTF@100 lp/mm</th>
+              <th>등식 / 부등식 오차</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>L2O-DLS (Phase 4 Track A)</strong></td>
+              <td>35</td>
+              <td>7.63s</td>
+              <td><span class="badge accent">4.136e-06</span></td>
+              <td><strong>2.83 μm</strong></td>
+              <td><strong>0.233</strong></td>
+              <td><code>2.01e-09</code> / <code>0.00e+00</code></td>
+            </tr>
+            <tr>
+              <td><strong>CODE V KKT-DLS (Phase 2)</strong></td>
+              <td>35</td>
+              <td>5.68s</td>
+              <td><code>7.507e-06</code></td>
+              <td>3.70 μm</td>
+              <td>0.231</td>
+              <td><code>8.62e-11</code> / <code>3.64e-13</code></td>
+            </tr>
+            <tr>
+              <td>Penalty-L-BFGS-B</td>
+              <td>60</td>
+              <td>13.57s</td>
+              <td><code>5.128e-04</code></td>
+              <td>30.61 μm</td>
+              <td>—</td>
+              <td><code>4.78e-04</code> / <code>1.34e-04</code></td>
+            </tr>
+            <tr>
+              <td>Penalty-Adam</td>
+              <td>100</td>
+              <td>8.44s</td>
+              <td><code>1.586e-03</code></td>
+              <td>51.81 μm</td>
+              <td>—</td>
+              <td><code>2.60e-04</code> / <code>0.00e+00</code></td>
+            </tr>
+          </tbody>
+        </table>
+        <h3>Mobile 6P 수렴 궤적 비교 (Log10 Merit vs Cycle)</h3>
+        <svg viewBox="0 0 760 320" width="100%" style="max-width:760px; height:auto; display:block; margin:12px auto;">
+  <rect x="68" y="28" width="664" height="246" fill="var(--surface-alt)" rx="6" />
+  <line x1="68" y1="243.2" x2="732" y2="243.2" stroke="var(--border)" stroke-dasharray="3,3" /><text x="60" y="247.2" text-anchor="end" font-size="11" fill="var(--text-muted)">1e-5</text><line x1="68" y1="181.8" x2="732" y2="181.8" stroke="var(--border)" stroke-dasharray="3,3" /><text x="60" y="185.8" text-anchor="end" font-size="11" fill="var(--text-muted)">1e-4</text><line x1="68" y1="120.2" x2="732" y2="120.2" stroke="var(--border)" stroke-dasharray="3,3" /><text x="60" y="124.2" text-anchor="end" font-size="11" fill="var(--text-muted)">1e-3</text><line x1="68" y1="58.8" x2="732" y2="58.8" stroke="var(--border)" stroke-dasharray="3,3" /><text x="60" y="62.8" text-anchor="end" font-size="11" fill="var(--text-muted)">1e-2</text>
+  <line x1="68.0" y1="28" x2="68.0" y2="274" stroke="var(--border)" stroke-opacity="0.45" /><text x="68.0" y="292" text-anchor="middle" font-size="11" fill="var(--text-muted)">0</text><line x1="162.9" y1="28" x2="162.9" y2="274" stroke="var(--border)" stroke-opacity="0.45" /><text x="162.9" y="292" text-anchor="middle" font-size="11" fill="var(--text-muted)">5</text><line x1="257.7" y1="28" x2="257.7" y2="274" stroke="var(--border)" stroke-opacity="0.45" /><text x="257.7" y="292" text-anchor="middle" font-size="11" fill="var(--text-muted)">10</text><line x1="352.6" y1="28" x2="352.6" y2="274" stroke="var(--border)" stroke-opacity="0.45" /><text x="352.6" y="292" text-anchor="middle" font-size="11" fill="var(--text-muted)">15</text><line x1="447.4" y1="28" x2="447.4" y2="274" stroke="var(--border)" stroke-opacity="0.45" /><text x="447.4" y="292" text-anchor="middle" font-size="11" fill="var(--text-muted)">20</text><line x1="542.3" y1="28" x2="542.3" y2="274" stroke="var(--border)" stroke-opacity="0.45" /><text x="542.3" y="292" text-anchor="middle" font-size="11" fill="var(--text-muted)">25</text><line x1="637.1" y1="28" x2="637.1" y2="274" stroke="var(--border)" stroke-opacity="0.45" /><text x="637.1" y="292" text-anchor="middle" font-size="11" fill="var(--text-muted)">30</text><line x1="732.0" y1="28" x2="732.0" y2="274" stroke="var(--border)" stroke-opacity="0.45" /><text x="732.0" y="292" text-anchor="middle" font-size="11" fill="var(--text-muted)">35</text>
+  <line x1="68" y1="250.6" x2="732" y2="250.6" stroke="#d97706" stroke-dasharray="6,4" stroke-width="1.5" />
+  <text x="76" y="244.6" font-size="11" font-weight="700" fill="#d97706">Target Merit = 7.6e-06</text>
+  <polyline fill="none" stroke="#0369a1" stroke-width="2.6" points="68.0,57.4 87.0,148.0 105.9,176.5 124.9,178.8 143.9,181.2 162.9,183.6 181.8,186.3 200.8,187.4 219.8,189.5 238.7,193.0 257.7,194.6 276.7,197.4 295.7,198.6 314.6,200.8 333.6,204.1 352.6,213.7 371.5,218.7 390.5,224.2 409.5,230.3 428.5,233.6 447.4,235.0 466.4,235.7 485.4,236.9 504.3,238.7 523.3,239.4 542.3,240.7 561.3,241.2 580.2,242.3 599.2,242.8 618.2,243.7 637.1,245.5 656.1,246.4 675.1,248.0 694.1,248.8 713.0,250.2 732.0,250.9" />
+  <polyline fill="none" stroke="#0d9488" stroke-width="3.0" points="68.0,57.4 87.0,155.6 105.9,168.4 124.9,173.4 143.9,219.3 162.9,226.9 181.8,227.6 200.8,228.3 219.8,228.8 238.7,229.3 257.7,229.7 276.7,230.2 295.7,231.5 314.6,232.7 333.6,235.4 352.6,238.0 371.5,240.4 390.5,242.6 409.5,244.8 428.5,246.9 447.4,248.9 466.4,250.7 485.4,252.5 504.3,254.1 523.3,255.6 542.3,257.1 561.3,258.4 580.2,259.7 599.2,261.0 618.2,262.2 637.1,263.4 656.1,264.5 675.1,265.7 694.1,266.8" />
+  <line x1="504.3" y1="250.6" x2="504.3" y2="274" stroke="#0d9488" stroke-dasharray="4,3" stroke-width="1.4" /><circle cx="504.3" cy="250.6" r="5" fill="#0d9488" /><text x="498.3" y="240.6" text-anchor="end" font-size="11" font-weight="700" fill="#0d9488">L2O: 23 cyc</text><line x1="732.0" y1="250.6" x2="732.0" y2="274" stroke="#0369a1" stroke-dasharray="4,3" stroke-width="1.4" /><circle cx="732.0" cy="250.6" r="5" fill="#0369a1" /><text x="726.0" y="266.6" text-anchor="end" font-size="11" font-weight="700" fill="#0369a1">Base: 35 cyc</text>
+  <text x="400.0" y="312" text-anchor="middle" font-size="12" font-weight="600" fill="var(--text)">Optimization Cycle</text>
+  <text x="16" y="151.0" text-anchor="middle" font-size="12" font-weight="600" fill="var(--text)" transform="rotate(-90 16 151.0)">Merit Function (log10)</text>
+  <g transform="translate(502, 40)">
+    <rect x="0" y="0" width="220" height="46" rx="6" fill="var(--surface)" stroke="var(--border)" />
+    <line x1="12" y1="16" x2="36" y2="16" stroke="#0369a1" stroke-width="2.6" />
+    <text x="44" y="20" font-size="11.5" fill="var(--text)">Standard CODE V KKT-DLS</text>
+    <line x1="12" y1="34" x2="36" y2="34" stroke="#0d9488" stroke-width="3.0" />
+    <text x="44" y="38" font-size="11.5" font-weight="700" fill="var(--text)">L2O-DLS (Phase 4 Track A)</text>
+  </g>
+</svg>
+        <p class="callout"><strong>핵심 분석:</strong> Phase 3에서 규명된 변수군별 차등 감쇠와 저랭크 2차 잔차 곡률 Preconditioner를 결합한 <code>L2O-DLS</code>는 <code>5e-5</code> 도달 사이클을 <strong>61.5%</strong>(13→5), <code>2e-5</code>를 <strong>66.7%</strong>(18→6), 그리고 표준 KKT-DLS의 35사이클 최종 성능(<code>7.6e-6</code>)을 <strong>34.3% 단축</strong>(35→23 사이클)하여 도달했습니다.</p>
+      </section>
+
+      <section id="mtf" class="card">
+        <h2>4. Phase 4 Track C: 다파장 회절 FFT PSF/MTF 및 멀티피직스 검증</h2>
+        <p>L2O-DLS로 최적화된 Mobile 6P 렌즈(EFL=4.500 mm, F/2.00, TTL=6.000 mm, 회절 컷오프 851.0 lp/mm)의 32×32 동공(64×64 Nyquist 패딩) 다파장 FFT MTF 곡선입니다. 초기 설계 대비 평균 MTF@100 lp/mm가 <code>0.023 → 0.233</code>로 대폭 향상되었습니다.</p>
+        <svg viewBox="0 0 760 320" width="100%" style="max-width:760px; height:auto; display:block; margin:12px auto;">
+  <rect x="60" y="28" width="672" height="246" fill="var(--surface-alt)" rx="6" />
+  <line x1="60" y1="274.0" x2="732" y2="274.0" stroke="var(--border)" stroke-dasharray="3,3" /><text x="52" y="278.0" text-anchor="end" font-size="11" fill="var(--text-muted)">0.0</text><line x1="60" y1="224.8" x2="732" y2="224.8" stroke="var(--border)" stroke-dasharray="3,3" /><text x="52" y="228.8" text-anchor="end" font-size="11" fill="var(--text-muted)">0.2</text><line x1="60" y1="175.6" x2="732" y2="175.6" stroke="var(--border)" stroke-dasharray="3,3" /><text x="52" y="179.6" text-anchor="end" font-size="11" fill="var(--text-muted)">0.4</text><line x1="60" y1="126.4" x2="732" y2="126.4" stroke="var(--border)" stroke-dasharray="3,3" /><text x="52" y="130.4" text-anchor="end" font-size="11" fill="var(--text-muted)">0.6</text><line x1="60" y1="77.2" x2="732" y2="77.2" stroke="var(--border)" stroke-dasharray="3,3" /><text x="52" y="81.2" text-anchor="end" font-size="11" fill="var(--text-muted)">0.8</text><line x1="60" y1="28.0" x2="732" y2="28.0" stroke="var(--border)" stroke-dasharray="3,3" /><text x="52" y="32.0" text-anchor="end" font-size="11" fill="var(--text-muted)">1.0</text>
+  <line x1="60.0" y1="28" x2="60.0" y2="274" stroke="var(--border)" stroke-opacity="0.45" /><text x="60.0" y="292" text-anchor="middle" font-size="11" fill="var(--text-muted)">0</text><line x1="200.4" y1="28" x2="200.4" y2="274" stroke="var(--border)" stroke-opacity="0.45" /><text x="200.4" y="292" text-anchor="middle" font-size="11" fill="var(--text-muted)">50</text><line x1="340.8" y1="28" x2="340.8" y2="274" stroke="var(--border)" stroke-opacity="0.45" /><text x="340.8" y="292" text-anchor="middle" font-size="11" fill="var(--text-muted)">100</text><line x1="481.2" y1="28" x2="481.2" y2="274" stroke="var(--border)" stroke-opacity="0.45" /><text x="481.2" y="292" text-anchor="middle" font-size="11" fill="var(--text-muted)">150</text><line x1="621.6" y1="28" x2="621.6" y2="274" stroke="var(--border)" stroke-opacity="0.45" /><text x="621.6" y="292" text-anchor="middle" font-size="11" fill="var(--text-muted)">200</text>
+  <polyline fill="none" stroke="#64748b" stroke-width="2.0" stroke-dasharray="6,4" points="60.0,28.0 134.7,37.8 209.3,47.6 284.0,57.3 358.7,67.0 433.3,76.7 508.0,86.4 582.7,96.0 657.3,105.5 732.0,114.9" /><polyline fill="none" stroke="#0369a1" stroke-width="2.4" points="60.0,28.0 134.7,107.4 209.3,131.5 284.0,149.0 358.7,165.6 433.3,180.4 508.0,193.4 582.7,204.6 657.3,214.1 732.0,221.7" /><polyline fill="none" stroke="#0369a1" stroke-width="1.8" stroke-dasharray="3,3" points="60.0,28.0 134.7,107.4 209.3,131.5 284.0,149.0 358.7,165.6 433.3,180.4 508.0,193.4 582.7,204.6 657.3,214.1 732.0,221.7" /><polyline fill="none" stroke="#0d9488" stroke-width="2.4" points="60.0,28.0 134.7,158.8 209.3,226.5 284.0,238.3 358.7,248.1 433.3,260.7 508.0,261.5 582.7,258.6 657.3,260.6 732.0,264.0" /><polyline fill="none" stroke="#0d9488" stroke-width="1.8" stroke-dasharray="3,3" points="60.0,28.0 134.7,138.1 209.3,181.4 284.0,208.3 358.7,228.6 433.3,240.6 508.0,251.2 582.7,254.8 657.3,254.8 732.0,259.2" /><polyline fill="none" stroke="#d97706" stroke-width="2.4" points="60.0,28.0 134.7,137.0 209.3,223.2 284.0,250.5 358.7,251.3 433.3,253.1 508.0,257.8 582.7,259.0 657.3,257.4 732.0,256.9" /><polyline fill="none" stroke="#d97706" stroke-width="1.8" stroke-dasharray="3,3" points="60.0,28.0 134.7,196.5 209.3,196.1 284.0,222.2 358.7,227.3 433.3,241.2 508.0,242.2 582.7,250.9 657.3,251.7 732.0,252.9" />
+  <text x="396.0" y="312" text-anchor="middle" font-size="12" font-weight="600" fill="var(--text)">Spatial Frequency (lp/mm)</text>
+  <text x="16" y="151.0" text-anchor="middle" font-size="12" font-weight="600" fill="var(--text)" transform="rotate(-90 16 151.0)">Polychromatic MTF</text>
+  <g transform="translate(457, 38)">
+    <rect x="0" y="0" width="265" height="86" rx="6" fill="var(--surface)" stroke="var(--border)" />
+    <line x1="10" y1="14" x2="32" y2="14" stroke="#64748b" stroke-width="2" stroke-dasharray="6,4" /><text x="38" y="18" font-size="11" fill="var(--text)">Diffraction Limit</text><line x1="10" y1="32" x2="32" y2="32" stroke="#0369a1" stroke-width="2.4" /><text x="38" y="36" font-size="11" fill="var(--text)">0 deg (T solid / S dash, Strehl=0.31)</text><line x1="10" y1="50" x2="32" y2="50" stroke="#0d9488" stroke-width="2.4" /><text x="38" y="54" font-size="11" fill="var(--text)">18 deg (T solid / S dash, Strehl=0.01)</text><line x1="10" y1="68" x2="32" y2="68" stroke="#d97706" stroke-width="2.4" /><text x="38" y="72" font-size="11" fill="var(--text)">30 deg (T solid / S dash, Strehl=0.04)</text>
+  </g>
+</svg>
+        <ul>
+          <li><strong>FFT MTF 역전파 Adjoint 그래디언트 정밀도:</strong> 유한차분(FD) 대비 상대 오차 <strong><code>6.135e-07</code></strong> (무수차 Strehl Ratio = <code>1.000000</code>, 해석적 회절한계 MTF 편차 &lt; 0.008).</li>
+          <li><strong>Multiphysics Surrogate (RSoft / LightTools):</strong> Multi-Scale RBF + Linear Surrogate 해석적 야코비안 오차 <strong><code>5.98e-09</code></strong>.</li>
+        </ul>
+      </section>
+
+      <section id="phase3" class="card">
+        <h2>5. Phase 3: CODE V 역공학 (System Identification) 검증</h2>
+        <p>관측 궤적 <code>(x_t, Δx_t)</code>만으로 내부 감쇠 <code>λ_t</code>, Step-Halving <code>α_t</code>, Active-Set 제약 집합, 그리고 숨겨진 변수군별 가중치(<code>w_group</code>)를 역추정한 3대 통제 실험 결과입니다.</p>
+        <table>
+          <thead>
+            <tr>
+              <th>실험 레짐</th>
+              <th>변수 수</th>
+              <th>코사인 유사도 (Gate ≥ 0.95)</th>
+              <th>스텝 오차 (균일 → 식별)</th>
+              <th>복원 변수군 가중치</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Regime A</strong> (Cooke 등식)</td>
+              <td>12</td>
+              <td><span class="badge accent">1.000000</span></td>
+              <td><code>1.49e-01 → 1.12e-05</code></td>
+              <td>curv 1.00, thick <strong>2.00</strong> (true 2.00)</td>
+            </tr>
+            <tr>
+              <td><strong>Regime B</strong> (Cooke Active-Set)</td>
+              <td>12</td>
+              <td><span class="badge accent">0.999395</span></td>
+              <td><code>2.35e-01 → 1.24e-02</code></td>
+              <td>curv 1.00, thick <strong>2.50</strong> (true 2.50)</td>
+            </tr>
+            <tr>
+              <td><strong>Regime C</strong> (Mobile 6P 54변수)</td>
+              <td>54</td>
+              <td><span class="badge accent">0.997498</span></td>
+              <td><code>5.35e-01 → 4.68e-02</code></td>
+              <td>curv 1.00 / thick 2.50 / asp_lo 4.00 / asp_hi 9.00 (전부 일치)</td>
+            </tr>
+          </tbody>
+        </table>
+        <svg viewBox="0 0 700 250" width="100%" style="max-width:700px; height:auto; display:block; margin:12px auto;">
+  <rect x="60" y="28" width="616" height="178" fill="var(--surface-alt)" rx="6" />
+  <line x1="60" y1="206.0" x2="676" y2="206.0" stroke="var(--border)" stroke-dasharray="3,3" /><text x="52" y="210.0" text-anchor="end" font-size="11" fill="var(--text-muted)">0</text><line x1="60" y1="171.6" x2="676" y2="171.6" stroke="var(--border)" stroke-dasharray="3,3" /><text x="52" y="175.6" text-anchor="end" font-size="11" fill="var(--text-muted)">2</text><line x1="60" y1="137.2" x2="676" y2="137.2" stroke="var(--border)" stroke-dasharray="3,3" /><text x="52" y="141.2" text-anchor="end" font-size="11" fill="var(--text-muted)">4</text><line x1="60" y1="102.9" x2="676" y2="102.9" stroke="var(--border)" stroke-dasharray="3,3" /><text x="52" y="106.9" text-anchor="end" font-size="11" fill="var(--text-muted)">6</text><line x1="60" y1="68.5" x2="676" y2="68.5" stroke="var(--border)" stroke-dasharray="3,3" /><text x="52" y="72.5" text-anchor="end" font-size="11" fill="var(--text-muted)">8</text><line x1="60" y1="34.1" x2="676" y2="34.1" stroke="var(--border)" stroke-dasharray="3,3" /><text x="52" y="38.1" text-anchor="end" font-size="11" fill="var(--text-muted)">10</text>
+  <rect x="90.9" y="188.8" width="43.1" height="17.2" fill="#0369a1" rx="4" /><text x="112.4" y="183.8" text-anchor="middle" font-size="11" fill="#0369a1" font-weight="700">1.00</text><rect x="140.0" y="188.8" width="43.1" height="17.2" fill="#0d9488" rx="4" /><text x="161.6" y="183.8" text-anchor="middle" font-size="11" fill="#0d9488" font-weight="700">1.00</text><text x="137.0" y="224" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--text)">curvature</text><rect x="244.9" y="163.0" width="43.1" height="43.0" fill="#0369a1" rx="4" /><text x="266.4" y="158.0" text-anchor="middle" font-size="11" fill="#0369a1" font-weight="700">2.50</text><rect x="294.0" y="163.0" width="43.1" height="43.0" fill="#0d9488" rx="4" /><text x="315.6" y="158.0" text-anchor="middle" font-size="11" fill="#0d9488" font-weight="700">2.50</text><text x="291.0" y="224" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--text)">thickness</text><rect x="398.9" y="137.2" width="43.1" height="68.8" fill="#0369a1" rx="4" /><text x="420.4" y="132.2" text-anchor="middle" font-size="11" fill="#0369a1" font-weight="700">4.00</text><rect x="448.0" y="137.3" width="43.1" height="68.7" fill="#0d9488" rx="4" /><text x="469.6" y="132.3" text-anchor="middle" font-size="11" fill="#0d9488" font-weight="700">4.00</text><text x="445.0" y="224" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--text)">asphere_low (A4/A6)</text><rect x="552.9" y="51.3" width="43.1" height="154.7" fill="#0369a1" rx="4" /><text x="574.4" y="46.3" text-anchor="middle" font-size="11" fill="#0369a1" font-weight="700">9.00</text><rect x="602.0" y="51.2" width="43.1" height="154.8" fill="#0d9488" rx="4" /><text x="623.6" y="46.2" text-anchor="middle" font-size="11" fill="#0d9488" font-weight="700">9.00</text><text x="599.0" y="224" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--text)">asphere_high (A8/A10)</text>
+  <g transform="translate(72, 38)">
+    <rect x="0" y="0" width="215" height="44" rx="6" fill="var(--surface)" stroke="var(--border)" />
+    <rect x="10" y="10" width="14" height="10" fill="#0369a1" rx="2" />
+    <text x="30" y="19" font-size="11" fill="var(--text)">Hidden Oracle True Weight</text>
+    <rect x="10" y="26" width="14" height="10" fill="#0d9488" rx="2" />
+    <text x="30" y="35" font-size="11" font-weight="700" fill="var(--text)">Phase 3 System ID Recovered</text>
+  </g>
+</svg>
+      </section>
+
+      <section id="trackb" class="card">
+        <h2>6. Phase 4 Track B &amp; Hybrid Pipeline: 미학습 목표 스펙 전역 탐색</h2>
+        <p>학습 라이브러리 외 미학습 스펙(<strong>EFL=60mm, F/4, HFOV=18°, TTL≤78mm</strong>)에 대해 조건부 CVAE + SVD 제약 다양체 투영 + KKT-DLS와 무작위 초기화를 동일 후보 수(8개 생성 → 상위 2개 정밀 수렴)로 비교했습니다.</p>
+        <table>
+          <thead>
+            <tr>
+              <th>파이프라인</th>
+              <th>유효 광선 후보율</th>
+              <th>최종 Merit</th>
+              <th>평균 RMS Spot</th>
+              <th>등식 제약 오차</th>
+              <th>소요 시간</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Hybrid Pipeline (CVAE + L2O + MTF Polish)</strong></td>
+              <td>100%</td>
+              <td><span class="badge accent">1.369e-04</span></td>
+              <td><strong>15.75 μm</strong></td>
+              <td><code>7.21e-11</code></td>
+              <td>2.45s</td>
+            </tr>
+            <tr>
+              <td><strong>Track B (CVAE + SVD Projection + KKT-DLS)</strong></td>
+              <td>100%</td>
+              <td><code>1.499e-04</code></td>
+              <td>16.78 μm</td>
+              <td><code>1.49e-11</code></td>
+              <td>1.80s</td>
+            </tr>
+            <tr>
+              <td>Baseline (Blind Random Init + KKT-DLS)</td>
+              <td>100%</td>
+              <td><code>5.011e-03</code></td>
+              <td>96.99 μm</td>
+              <td><code>6.87e-09</code></td>
+              <td>1.79s</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="crossval" class="card">
+        <h2>7. 상용 CODE V / LightTools 교차 검증용 <code>.seq</code> 산출물 및 체크리스트</h2>
+        <p>아래 3종의 최적화 완료 처방이 <code>data/exports/</code>에 자동 내보내기 되었으며, Windows CODE V PC에서 <code>IN "mobile_6p_l2o_dls.seq"</code> 명령으로 즉시 로드하여 교차 검증할 수 있습니다.</p>
+        <ul>
+          <li><code>data/exports/mobile_6p_l2o_dls.seq</code> — Phase 4 L2O-DLS 최적 Mobile 6P (RMS 2.83 μm, EFL=4.5000 mm)</li>
+          <li><code>data/exports/mobile_6p_kkt_dls.seq</code> — Phase 2 표준 KKT-DLS 최적 Mobile 6P (RMS 3.70 μm)</li>
+          <li><code>data/exports/cooke_60mm_hybrid_ai.seq</code> — Phase 4 Hybrid AI(CVAE+L2O+MTF) 미학습 60mm f/4 Cooke Triplet</li>
+        </ul>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:14px; margin-bottom:6px;">
+          <strong><code>mobile_6p_l2o_dls.seq</code> 처방 미리보기</strong>
+          <button class="copy-btn" onclick="navigator.clipboard.writeText(document.getElementById('seqPre').innerText).then(() => { this.innerText='복사 완료!'; setTimeout(() => this.innerText='.seq 복사', 1500); })">.seq 복사</button>
+        </div>
+        <pre id="seqPre" class="seq-box">! Exported by Optical Design AI Optimization (Phase 1)
+RDM; LEN
+TITLE &#x27;Mobile_6P_Asphere_F2&#x27;
+EPD 2.25
+DIM M
+WL 587.5618 486.1327 656.2725
+WTW 2 1 1
+YAN 0 18 30
+WTF 1 1 1
+SO 0.0 0.1E+11
+S 2.289783584 0.7588678129 COP
+  STO
+  ASP
+  K -0.15
+  A -1.179617501855e-03
+  B -7.325154084255e-04
+  C 9.487406611600e-06
+  CCY 0
+  THC 0
+  AC 0
+  BC 0
+  CC 0
+  CIR 1.3
+S 7.236267629 0.3928393265
+  ASP
+  A 1.824711112726e-03
+  B -9.554945741334e-04
+  CCY 0
+  THC 0
+  AC 0
+  BC 0
+  CIR 1.25
+S 5.450200375 0.3703676259 EP5000
+  ASP
+  A -6.379596118401e-03
+  B 6.421567147719e-04
+  CCY 0
+  THC 0
+  AC 0
+  BC 0
+  CIR 1.22
+S 2.69744192 0.3893490203
+  ASP
+  A 2.696680138616e-03
+  B 2.156246706715e-03
+  CCY 0
+  THC 0
+  AC 0
+  BC 0
+  CIR 1.2
+S 6.246860302 0.6520232169 COP
+  ASP
+  A 3.448225980913e-03
+  B -9.386510105270e-04
+  CCY 0
+  THC 0
+  AC 0
+  BC 0
+  CIR 1.4
+S -5.104103621 0.2942647286
+  ASP
+  A -4.105758502897e-03
+  B -8.842328056172e-04
+  CCY 0
+  THC 0
+  AC 0
+  BC 0
+  CIR 1.45
+S -5.046805002 0.495143527 OKP4
+  ASP
+  A 3.468794434280e-03
+  B -2.845449729063e-04
+  CCY 0
+  THC 0
+  AC 0
+  BC 0
+  CIR 1.6
+S -6.021022135 0.4173964935
+  ASP
+  A -5.008704802768e-05
+  B 4.267497492518e-04
+  CCY 0
+  THC 0
+  AC 0
+  BC 0
+  CIR 1.75
+S 4.537699791 0.6225685922 COP
+  ASP
+  K -0.65
+  A -1.038517758709e-02
+  B 1.207828188904e-03
+  C -1.231664141626e-04
+  CCY 0
+  THC 0
+  AC 0
+  BC 0
+  CC 0
+  CIR 2.1
+S -5.841803342 0.4160289434
+  ASP
+  A 8.887102246349e-03
+  B 1.522000191412e-03
+  CCY 0
+  THC 0
+  AC 0
+  BC 0
+  CIR 2.25
+S -3.062544321 0.3370076826 COP
+  ASP
+  K -0.9
+  A 1.255468780038e-04
+  B 3.200557182736e-03
+  C 2.484779967927e-04
+  D -4.065186339719e-05
+  CCY 0
+  THC 0
+  AC 0
+  BC 0
+  CC 0
+  DC 0
+  CIR 2.65
+S 4.272408987 0.8541430302
+  ASP
+  K -1.2
+  A -7.432437885782e-03
+  B -6.773396812076e-05
+  C 9.004280757453e-06
+  D -3.153009083920e-05
+  CCY 0
+  THC 0
+  AC 0
+  BC 0
+  CC 0
+  DC 0
+  CIR 2.9
+SI 0.0 0.0
+GO
+</pre>
+
+        <h3>Windows PC 교차 검증 실행 절차</h3>
+        <ol>
+          <li><strong>CODE V 광학 검증:</strong> <code>IN "data/exports/mobile_6p_l2o_dls.seq"</code> 로드 후 <code>FIR</code>(근축 EFL/BFL/TTL), <code>SPO</code>(RMS Spot), <code>MTF; FRE 100; GO</code>, <code>DIS</code>(왜곡/CRA) 대조.</li>
+          <li><strong>CODE V 실측 궤적 역공학:</strong> <code>python -m src.reverse_engineering.codev_trajectory_logger --preset mobile_6p --cycles 20 --out data/trajectories/mobile_6p_codev_live.json</code> 실행 후 푸시.</li>
+          <li><strong>LightTools 미광 검증:</strong> CODE V → LightTools 내보내기(<code>LTI</code>) 후 Ghost/Stray Light 조도 맵을 산출하여 <code>MultiphysicsSurrogate</code> 실측 학습 데이터에 편입.</li>
+        </ol>
+      </section>
+
+      <footer class="footer">
+        <span>Data Snapshot: <code>data/reports/benchmark_v1.0.0_data.json</code> · Builder: <code>src/phase5_report_builder.py</code></span>
+        <span><a href="../prd/PRD_v2.0.0.html">차세대 PRD v2.0.0 보기 →</a></span>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>
