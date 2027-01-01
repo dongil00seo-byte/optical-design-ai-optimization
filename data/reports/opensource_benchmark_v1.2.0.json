@@ -1,0 +1,275 @@
+{
+  "experiments": {
+    "whitebox_validation": {
+      "optiland_additive": {
+        "damping_structure": {
+          "detected_type": "additive",
+          "additive_mean_rel_error": 0.00911040036487995,
+          "additive_mean_cosine": 0.9998947007113334,
+          "multiplicative_mean_rel_error": 0.7647834653739908,
+          "multiplicative_mean_cosine": 0.5034981858053397,
+          "group_multiplicative_mean_rel_error": 0.5783375154784803,
+          "group_multiplicative_mean_cosine": 0.7803068019603325,
+          "confidence_margin": 0.9842472602571137
+        },
+        "whitebox": {
+          "source": "optiland_dls_additive",
+          "true_damping_mode": "additive",
+          "detected_damping_type": "additive",
+          "damping_mode_matched": true,
+          "n_steps_compared": 14,
+          "mean_step_cosine": 0.9998947007113334,
+          "active_set_match_rate": 1.0,
+          "lambda_log10_correlation": 0.9991641110725433,
+          "lambda_median_rel_error": 0.0008254642865509195,
+          "merit_weight_max_rel_error": null
+        }
+      },
+      "optiland_multiplicative": {
+        "damping_structure": {
+          "detected_type": "multiplicative",
+          "additive_mean_rel_error": 0.5721179397050402,
+          "additive_mean_cosine": 0.8062898116229545,
+          "multiplicative_mean_rel_error": 0.20222017363286887,
+          "multiplicative_mean_cosine": 0.9693209632630524,
+          "group_multiplicative_mean_rel_error": 0.17396035396955506,
+          "group_multiplicative_mean_cosine": 0.9793238062774157,
+          "confidence_margin": 0.6465411070012504
+        },
+        "whitebox": {
+          "source": "optiland_dls_jac",
+          "true_damping_mode": "multiplicative_more",
+          "detected_damping_type": "multiplicative",
+          "damping_mode_matched": true,
+          "n_steps_compared": 14,
+          "mean_step_cosine": 0.9693209632630524,
+          "active_set_match_rate": 1.0,
+          "lambda_log10_correlation": 0.5116761662636718,
+          "lambda_median_rel_error": 0.3960914784193439,
+          "merit_weight_max_rel_error": null
+        }
+      },
+      "optiland_active_set": {
+        "damping_structure": {
+          "detected_type": "additive",
+          "additive_mean_rel_error": 0.06346259337317757,
+          "additive_mean_cosine": 0.9679232648806824,
+          "multiplicative_mean_rel_error": 0.06621654463880511,
+          "multiplicative_mean_cosine": 0.9558543784648261,
+          "group_multiplicative_mean_rel_error": 0.06621654463880511,
+          "group_multiplicative_mean_cosine": 0.9558543784648261,
+          "confidence_margin": 0.0415900781390763
+        },
+        "whitebox": {
+          "source": "optiland_dls_additive",
+          "true_damping_mode": "additive",
+          "detected_damping_type": "additive",
+          "damping_mode_matched": true,
+          "n_steps_compared": 14,
+          "mean_step_cosine": 0.9679232648806824,
+          "active_set_match_rate": 0.9285714285714286,
+          "lambda_log10_correlation": 0.9971110007450543,
+          "lambda_median_rel_error": 2.0412860264037545e-06,
+          "merit_weight_max_rel_error": null
+        }
+      },
+      "optiland_native_optic": {
+        "lens": "Optiland Native CookeTriplet",
+        "n_variables": 12,
+        "initial_merit": 0.014012917044196209,
+        "final_merit": 0.0020035685878235223,
+        "initial_efl_mm": 47.517471814089205,
+        "final_efl_mm": 50.000101775974954,
+        "efl_error_mm": 0.00010177597495442114,
+        "iterations": 11,
+        "nfev": 161,
+        "elapsed_sec": 3.90058710006997,
+        "active_set": [
+          "#0 f2 == 50"
+        ],
+        "max_constraint_violation": 0.00010177597495442114,
+        "stop_reason": "The maximum number of residual evaluations is exceeded.",
+        "history_len": 12
+      }
+    },
+    "inverse_merit_weights": {
+      "field_wtf": {
+        "true_normalized": {
+          "field_0_0deg": 0.3,
+          "field_1_14deg": 0.9,
+          "field_2_20deg": 1.8
+        },
+        "recovery": {
+          "group_by": "field",
+          "weights_by_group": {
+            "field_0_0deg": 0.3093585664053235,
+            "field_1_14deg": 0.9467479938847218,
+            "field_2_20deg": 1.7438934397099546
+          },
+          "before_mean_rel_error": 0.8070397214732283,
+          "after_mean_rel_error": 0.17988458707744695,
+          "before_mean_cosine": 0.3198790520515405,
+          "after_mean_cosine": 0.9820374269605698,
+          "kkt_residual_norm": 0.012284482392988074,
+          "n_iterations": 5
+        },
+        "whitebox": {
+          "source": "optiland_dls_jac",
+          "true_damping_mode": "multiplicative_more",
+          "detected_damping_type": "multiplicative",
+          "damping_mode_matched": true,
+          "n_steps_compared": 14,
+          "mean_step_cosine": 0.9852188494345463,
+          "active_set_match_rate": 1.0,
+          "lambda_log10_correlation": 0.5557194275687217,
+          "lambda_median_rel_error": 0.48667184815695197,
+          "merit_weight_max_rel_error": 0.05194221542746871
+        }
+      },
+      "wavelength_wtw": {
+        "true_normalized": {
+          "wl_0_587.6nm": 1.8462,
+          "wl_1_486.1nm": 0.4615,
+          "wl_2_656.3nm": 0.6923
+        },
+        "recovery": {
+          "group_by": "wavelength",
+          "weights_by_group": {
+            "wl_0_587.6nm": 1.7922925453472995,
+            "wl_1_486.1nm": 0.4297139078601156,
+            "wl_2_656.3nm": 0.7779935467925847
+          },
+          "before_mean_rel_error": 0.23316787004743558,
+          "after_mean_rel_error": 0.11825911915808353,
+          "before_mean_cosine": 0.8760241569530679,
+          "after_mean_cosine": 0.932174417132247,
+          "kkt_residual_norm": 3.671132361042588e-12,
+          "n_iterations": 1
+        },
+        "whitebox": {
+          "source": "optiland_dls_additive",
+          "true_damping_mode": "additive",
+          "detected_damping_type": "additive",
+          "damping_mode_matched": true,
+          "n_steps_compared": 14,
+          "mean_step_cosine": 0.932183416933001,
+          "active_set_match_rate": 1.0,
+          "lambda_log10_correlation": 0.6911560125352602,
+          "lambda_median_rel_error": 0.5118347845145641,
+          "merit_weight_max_rel_error": 0.12376845647817775
+        }
+      }
+    },
+    "multi_solver_benchmarks": {
+      "cooke_triplet_12v": [
+        {
+          "solver": "CODE V KKT-DLS (Ours)",
+          "steps": 35,
+          "elapsed_sec": 1.874,
+          "initial_merit": 0.1308174375110536,
+          "final_merit": 0.00023422082863729205,
+          "initial_rms_um": 509.5774370069821,
+          "final_rms_um": 19.36037941905613,
+          "max_eq_violation": 7.941522994769912e-10,
+          "max_ineq_violation": 0.0,
+          "id_damping_type": "multiplicative",
+          "id_cosine": 0.8137678917731384
+        },
+        {
+          "solver": "Optiland DLS (x_scale=jac)",
+          "steps": 14,
+          "elapsed_sec": 0.198,
+          "initial_merit": 0.13081743751105354,
+          "final_merit": 0.00010665462260352844,
+          "initial_rms_um": 509.57743700698205,
+          "final_rms_um": 13.883382748249199,
+          "max_eq_violation": 2.842170943040401e-14,
+          "max_ineq_violation": 2.375877272697835e-14,
+          "id_damping_type": "additive",
+          "id_cosine": 0.9887634348086308
+        },
+        {
+          "solver": "Optiland DLS (x_scale=1.0)",
+          "steps": 15,
+          "elapsed_sec": 0.311,
+          "initial_merit": 0.13081743751105354,
+          "final_merit": 0.00010665462260354301,
+          "initial_rms_um": 509.57743700698205,
+          "final_rms_um": 13.883382776071402,
+          "max_eq_violation": 0.0,
+          "max_ineq_violation": 0.0,
+          "id_damping_type": "additive",
+          "id_cosine": 0.9885754500375054
+        },
+        {
+          "solver": "SciPy TRF (x_scale=jac)",
+          "steps": 50,
+          "elapsed_sec": 1.182,
+          "initial_merit": 0.13081743751105354,
+          "final_merit": 0.0005173669564247587,
+          "initial_rms_um": 509.57743700698205,
+          "final_rms_um": 30.248987086475463,
+          "max_eq_violation": 2.776696561568315e-07,
+          "max_ineq_violation": 2.489111192716109e-07,
+          "id_damping_type": "multiplicative",
+          "id_cosine": 0.9945356991796027
+        }
+      ],
+      "mobile_6p_54v": [
+        {
+          "solver": "CODE V KKT-DLS (Ours)",
+          "steps": 35,
+          "elapsed_sec": 2.147,
+          "initial_merit": 0.01050211897324246,
+          "final_merit": 7.507441865115515e-06,
+          "initial_rms_um": 110.27664318725313,
+          "final_rms_um": 3.7005715059392883,
+          "max_eq_violation": 8.619593927505775e-11,
+          "max_ineq_violation": 3.6445846340882326e-13,
+          "id_damping_type": "multiplicative",
+          "id_cosine": 0.8886853336723771
+        },
+        {
+          "solver": "Optiland DLS (x_scale=jac)",
+          "steps": 35,
+          "elapsed_sec": 1.525,
+          "initial_merit": 0.010502118973242453,
+          "final_merit": 3.6424474972791577e-07,
+          "initial_rms_um": 110.2766431872531,
+          "final_rms_um": 0.8364737077111637,
+          "max_eq_violation": 1.4118437974275366e-08,
+          "max_ineq_violation": 0.0,
+          "id_damping_type": "multiplicative",
+          "id_cosine": 0.6555491889284784
+        },
+        {
+          "solver": "Optiland DLS (x_scale=1.0)",
+          "steps": 35,
+          "elapsed_sec": 1.327,
+          "initial_merit": 0.010502118973242453,
+          "final_merit": 3.2770839398127164e-05,
+          "initial_rms_um": 110.2766431872531,
+          "final_rms_um": 7.875104095709765,
+          "max_eq_violation": 4.320188651263379e-11,
+          "max_ineq_violation": 1.5171197631502764e-12,
+          "id_damping_type": "additive",
+          "id_cosine": 0.9843251073473255
+        },
+        {
+          "solver": "SciPy TRF (x_scale=jac)",
+          "steps": 55,
+          "elapsed_sec": 2.269,
+          "initial_merit": 0.010502118973242453,
+          "final_merit": 1.47457038192595e-06,
+          "initial_rms_um": 110.2766431872531,
+          "final_rms_um": 1.66924420989368,
+          "max_eq_violation": 3.7905240448665722e-06,
+          "max_ineq_violation": 3.763388230215714e-08,
+          "id_damping_type": "multiplicative",
+          "id_cosine": 0.3227616505460173
+        }
+      ]
+    }
+  },
+  "total_elapsed_sec": 66.29
+}

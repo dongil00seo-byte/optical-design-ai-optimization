@@ -5,6 +5,26 @@
 
 ---
 
+## [v2.1.0] - 2027-01-01 (Phase 3B: Open-Source Optiland DLS Reverse Engineering & Multi-Solver Benchmark)
+### Added
+- **오픈소스 실물 DLS 타깃 어댑터 (`src/reverse_engineering/optiland_trajectory_logger.py`)**:
+  - `OptilandLensEvaluator`: 자체 `float64` Forward-Mode AD 광선추적기를 Optiland 0.7.0 `Evaluator` + `SupportsConstraints` 프로토콜로 브리지
+  - `OptilandDLSLogger`: Optiland 0.7.0 네이티브 `LevenbergController` / Goldfarb-Idnani `KKTController` 실행 및 화이트박스 내부 상태 동시 로깅 + Optiland 자체 `CookeTriplet` (`minimize("dls")`) 상호운용성 검증
+  - `SciPyTRFLogger`: 크로스 플랫폼 `scipy.optimize.least_squares(method="trf")` 궤적 로거
+- **역최적화기 고도화 (`src/reverse_engineering/damping_identifier.py`)**:
+  - `DampingStructureResult`: `additive` vs. `multiplicative` vs. `group_multiplicative` 감쇠 구조 자동 판별
+  - `MeritWeightRecoveryResult`: KKT 영공간 투영 + 대칭 단체-제약(`sum(w)=G`) NNLS 기반 미지 Merit 가중치(`WTF` / `WTW`) 역추정
+  - `compare_with_whitebox`: 블라인드 추정치 vs. Optiland 내부 실제 상태 1:1 대조 검증기
+- **벤치마크 · 테스트 · 불변 `v2.1.0` 문서**:
+  - `src/phase3b_opensource_benchmark_demo.py`, `tests/test_opensource_reverse_engineering.py` (+6개 → 누적 `pytest` 36/36 PASS), `data/reports/opensource_benchmark_v1.2.0.json`
+  - [PRD_v2.1.0.md](./prd/PRD_v2.1.0.md), [PRD_v2.1.0.html](./prd/PRD_v2.1.0.html), [discussion_v1.2.0.html](./discussions/discussion_v1.2.0.html) (기존 `v1.0.0`~`v2.0.0` 보존)
+### Verified
+- Optiland 화이트박스 검증: Additive 판별 마진 **98.4%** (코사인 **`0.9999`**, Active-Set **100%**, $\lambda$ 오차 **0.08%**), Multiplicative 판별 마진 **64.7%** (코사인 **`0.9693`**), 4-제약 Active-Set **92.9%**
+- 미지 Merit 가중치 복원: 숨겨진 필드 `WTF = 1:3:6` 최대 상대 오차 **`5.19%`** (코사인 `0.320 → 0.982`), 파장 `WTW = 4:1:1.5` 최대 상대 오차 **`12.38%`**
+- Mobile 6P(54변수) 다중 솔버: Optiland Moré DLS **`0.84 μm`** vs. SciPy TRF `1.67 μm` vs. L2O-DLS `2.83 μm` vs. CODE V KKT-DLS `3.70 μm` vs. Optiland Additive `7.88 μm`
+
+---
+
 ## [v2.0.0] - 2027-01-01 (Phase 5 Final Benchmark Report & Next-Gen PRD v2.0.0)
 ### Added
 - **종합 벤치마크 HTML 리포트 & CODE V `.seq` 교차 검증 산출물**:

@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PRD v2.1.0 — 오픈소스(Optiland·SciPy) DLS 역공학 및 다중 솔버 벤치마크</title>
+  <link rel="stylesheet" href="../assets/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span>Optical Design AI Optimization</span>
+        <span class="badge primary">PRD v2.1.0</span>
+      </div>
+      <nav class="nav-links">
+        <a href="../index.html">문서 허브</a>
+        <a href="./PRD_v2.1.0.html" class="active">PRD v2.1.0</a>
+        <a href="./PRD_v2.0.0.html">v2.0.0</a>
+        <a href="./PRD_v1.2.0.html">v1.2.0</a>
+        <a href="../reports/benchmark_v1.0.0.html">종합 벤치마크</a>
+        <a href="../discussions/discussion_v1.2.0.html">논의 기록 v1.2.0</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <h3>PRD v2.1.0 목차</h3>
+      <ul class="toc">
+        <li><a href="#delta">1. v2.0.0 → v2.1.0 개정 내역</a></li>
+        <li><a href="#whitebox">2. Optiland 화이트박스 검증</a></li>
+        <li><a href="#merit-id">3. NNLS Merit 가중치 역추정</a></li>
+        <li><a href="#benchmark">4. 다중 솔버 벤치마크</a></li>
+        <li><a href="#v2x">5. v2.x 연계 요건</a></li>
+        <li><a href="#history">6. PRD 버전 이력</a></li>
+      </ul>
+    </aside>
+
+    <main class="main">
+      <section class="hero">
+        <div class="badge-row">
+          <span class="badge primary">PRD v2.1.0</span>
+          <span class="badge accent">Status: Active (Phase 3B Open-Source RE Verified)</span>
+          <span class="badge">Date: 2027-01-01</span>
+          <span class="badge">Previous: v2.0.0</span>
+        </div>
+        <h1>오픈소스(Optiland · SciPy) DLS 역공학 및 다중 솔버 벤치마크 PRD (v2.1.0)</h1>
+        <p>CODE V 라이선스 없이도 실물 오픈소스 KKT-DLS 엔진(<strong>Optiland 0.7.0</strong>)을 대상으로 화이트박스 vs. 블랙박스 역공학 교차검증, 감쇠 구조 자동 판별(Additive vs. Multiplicative vs. Group-Weighted), KKT 영공간 투영 NNLS 기반 미지 Merit 가중치(WTF/WTW) 역추정, 그리고 다중 솔버 벤치마크를 완결한 개정판입니다.</p>
+      </section>
+
+      <section class="card" id="delta">
+        <h2>1. v2.0.0 → v2.1.0 주요 개정 내역</h2>
+        <div class="grid-2">
+          <div class="mini-card">
+            <h4>1) Optiland 0.7.0 실물 KKT-DLS 어댑터</h4>
+            <p><code>optiland_trajectory_logger.py</code>에 자체 <code>float64</code> AD 광선추적기를 Optiland <code>Evaluator</code> + <code>SupportsConstraints</code>로 연결하고, 내부 <code>KKTController</code> 화이트박스 상태와 블라인드 <code>TrajectoryDataset</code>을 동시 추출.</p>
+          </div>
+          <div class="mini-card">
+            <h4>2) 감쇠 구조 자동 판별 (FR-3.4)</h4>
+            <p>공통 컬럼-정규화 좌표계에서 <code>additive</code>(D=I) vs. <code>multiplicative</code>(Moré/CODE V) vs. <code>group_multiplicative</code>를 자동 분류. Optiland Additive(마진 98.4%)·Multiplicative(64.7%)·6P 다중 스케일 100% 정확 판별.</p>
+          </div>
+          <div class="mini-card">
+            <h4>3) KKT-Projected NNLS Merit 가중치 복원 (FR-3.5)</h4>
+            <p>제약 영공간 투영(<code>V₂ᵀCᵀ = 0</code>) + 대칭 단체-제약(<code>∑w = G</code>) NNLS로 숨겨진 필드 가중치 <code>WTF = 1:3:6</code>(오차 <strong>5.19%</strong>, 코사인 0.32 → <strong>0.982</strong>) 및 파장 가중치 <code>WTW = 4:1:1.5</code>(오차 <strong>12.38%</strong>) 복원.</p>
+          </div>
+          <div class="mini-card">
+            <h4>4) 다중 솔버 벤치마크 &amp; v2.x 베이스라인</h4>
+            <p>Mobile 6P(54변수)에서 Optiland Moré DLS가 <strong><code>0.84 μm</code></strong>(Additive <code>7.88 μm</code> 대비 9.4x↑)을 달성. Trust-Region Secular Equation + SOC 메커니즘을 v2.x 차세대 L2O/자유곡면 솔버 요건으로 반영.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="card" id="whitebox">
+        <h2>2. Optiland 0.7.0 화이트박스 vs. 블랙박스 교차검증</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>타깃 오라클 (Optiland 0.7.0)</th>
+              <th>실제 감쇠 모드</th>
+              <th>블라인드 판별 (마진)</th>
+              <th>스텝 코사인</th>
+              <th>Active-Set 일치율</th>
+              <th>log₁₀(λ) 상관 / 중앙 오차</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Cooke EFL_eq (<code>x_scale=1.0</code>)</strong></td>
+              <td><code>additive</code></td>
+              <td><span class="badge accent">additive (98.4%)</span></td>
+              <td><strong>0.999895</strong></td>
+              <td><strong>100.0%</strong></td>
+              <td><strong>0.9992</strong> / <strong>0.08%</strong></td>
+            </tr>
+            <tr>
+              <td><strong>Cooke EFL_eq (<code>x_scale="jac"</code>)</strong></td>
+              <td><code>multiplicative_more</code></td>
+              <td><span class="badge accent">multiplicative (64.7%)</span></td>
+              <td><strong>0.969321</strong></td>
+              <td><strong>100.0%</strong></td>
+              <td>0.5117 / 39.61%</td>
+            </tr>
+            <tr>
+              <td><strong>Cooke 4-제약 Active-Set</strong></td>
+              <td><code>additive</code></td>
+              <td><span class="badge accent">additive (4.2%)</span></td>
+              <td><strong>0.967923</strong></td>
+              <td><strong>92.9%</strong></td>
+              <td><strong>0.9971</strong> / <strong>0.00%</strong></td>
+            </tr>
+            <tr>
+              <td><strong>Optiland 자체 <code>CookeTriplet</code></strong></td>
+              <td>Native <code>minimize("dls")</code></td>
+              <td>—</td>
+              <td>—</td>
+              <td><code>['#0 f2 == 50']</code></td>
+              <td>EFL <code>47.52 → 50.0001 mm</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="card" id="merit-id">
+        <h2>3. 미지 Merit Function 가중치 역추정 (KKT-Projected Symmetric NNLS)</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>실험 케이스</th>
+              <th>실제 정규화 가중치</th>
+              <th>블라인드 NNLS 복원</th>
+              <th>스텝 오차 개선</th>
+              <th>코사인 유사도</th>
+              <th>최대 상대 오차</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>2A: 숨겨진 필드 가중치 <code>WTF</code></strong><br />(1 : 3 : 6, Optiland <code>jac</code>)</td>
+              <td><code>0.300 : 0.900 : 1.800</code></td>
+              <td><strong><code>0.309 : 0.947 : 1.744</code></strong></td>
+              <td><code>0.807 → 0.180</code></td>
+              <td><code>0.320 → 0.982</code></td>
+              <td><span class="badge accent">5.19%</span></td>
+            </tr>
+            <tr>
+              <td><strong>2B: 숨겨진 파장 가중치 <code>WTW</code></strong><br />(4 : 1 : 1.5, Optiland <code>add</code>)</td>
+              <td><code>1.846 : 0.462 : 0.692</code></td>
+              <td><strong><code>1.792 : 0.430 : 0.778</code></strong></td>
+              <td><code>0.233 → 0.118</code></td>
+              <td><code>0.876 → 0.932</code></td>
+              <td><span class="badge accent">12.38%</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="card" id="benchmark">
+        <h2>4. 다중 오픈소스 솔버 벤치마크 (Cooke N=12 &amp; Mobile 6P N=54)</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>벤치마크</th>
+              <th>최적화기</th>
+              <th>스텝 / 시간</th>
+              <th>Final Merit</th>
+              <th>Mean RMS</th>
+              <th>제약 오차 (Eq / Ineq)</th>
+              <th>블라인드 지문</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td rowspan="4"><strong>Detuned Cooke Triplet</strong><br />(N=12, 10 제약)</td>
+              <td><strong>Optiland DLS (<code>jac</code>)</strong></td>
+              <td>14 / 0.20s</td>
+              <td><span class="badge accent">1.067e-04</span></td>
+              <td><strong>13.88 μm</strong></td>
+              <td>2.84e-14 / 2.38e-14</td>
+              <td><code>additive</code> (0.989)</td>
+            </tr>
+            <tr>
+              <td>Optiland DLS (<code>1.0</code>)</td>
+              <td>15 / 0.31s</td>
+              <td>1.067e-04</td>
+              <td>13.88 μm</td>
+              <td>0.00 / 0.00</td>
+              <td><code>additive</code> (0.989)</td>
+            </tr>
+            <tr>
+              <td>CODE V KKT-DLS (Ours)</td>
+              <td>35 / 1.87s</td>
+              <td>2.342e-04</td>
+              <td>19.36 μm</td>
+              <td>7.94e-10 / 0.00</td>
+              <td><code>multiplicative</code> (0.814)</td>
+            </tr>
+            <tr>
+              <td>SciPy TRF (<code>jac</code>)</td>
+              <td>50 / 1.18s</td>
+              <td>5.174e-04</td>
+              <td>30.25 μm</td>
+              <td>2.78e-07 / 2.49e-07</td>
+              <td><code>multiplicative</code> (0.995)</td>
+            </tr>
+            <tr>
+              <td rowspan="5"><strong>Mobile 6P 10차 비구면</strong><br />(N=54, 20+ 제약)</td>
+              <td><strong>Optiland DLS (<code>jac</code>)</strong></td>
+              <td>35 / 1.52s</td>
+              <td><span class="badge accent">3.642e-07</span></td>
+              <td><strong>0.84 μm</strong></td>
+              <td>1.41e-08 / 0.00</td>
+              <td><code>multiplicative</code> (0.656)</td>
+            </tr>
+            <tr>
+              <td>SciPy TRF (<code>jac</code>)</td>
+              <td>55 / 2.27s</td>
+              <td>1.475e-06</td>
+              <td>1.67 μm</td>
+              <td>3.79e-06 / 3.76e-08</td>
+              <td><code>multiplicative</code> (0.323)</td>
+            </tr>
+            <tr>
+              <td>L2O-DLS (Phase 4 Track A)</td>
+              <td>35 / —</td>
+              <td>4.136e-06</td>
+              <td>2.83 μm</td>
+              <td>2.01e-09 / 0.00</td>
+              <td>—</td>
+            </tr>
+            <tr>
+              <td>CODE V KKT-DLS (Ours)</td>
+              <td>35 / 2.15s</td>
+              <td>7.507e-06</td>
+              <td>3.70 μm</td>
+              <td><strong>8.62e-11 / 3.64e-13</strong></td>
+              <td><code>multiplicative</code> (0.889)</td>
+            </tr>
+            <tr>
+              <td>Optiland DLS (<code>1.0</code>)</td>
+              <td>35 / 1.33s</td>
+              <td>3.277e-05</td>
+              <td>7.88 μm</td>
+              <td>4.32e-11 / 1.52e-12</td>
+              <td><strong><code>additive</code> (0.984)</strong></td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="card" id="v2x">
+        <h2>5. v2.x (Phase 6–9) 연계 요건</h2>
+        <ul>
+          <li><strong>무라이선스 대규모 궤적 증강:</strong> Optiland DLS · SciPy TRF · 자체 KKT-DLS/L2O-DLS의 다중 렌즈 궤적을 자동 생성해 CODE V PC 없이도 Phase 6+ 자유곡면·공차 최적화 L2O 학습 데이터를 대량 확보.</li>
+          <li><strong>Trust-Region + SOC 통합:</strong> Optiland Moré KKT-DLS(<code>0.84 μm</code>)에서 검증된 Moré-Hebden Secular Equation + Second-Order Correction(SOC)을 차세대 L2O/자유곡면 최적화기에 결합.</li>
+        </ul>
+      </section>
+
+      <section class="card" id="history">
+        <h2>6. PRD 버전 이력</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>버전</th>
+              <th>날짜</th>
+              <th>주요 변경 사항</th>
+              <th>링크</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="badge primary">v2.1.0</span></td>
+              <td>2027-01-01</td>
+              <td>Phase 3B 오픈소스 역공학 확장: Optiland 0.7.0 KKT-DLS 화이트박스 교차검증, 감쇠 구조 자동 판별, KKT-Projected NNLS Merit 가중치 복원(WTF 5.19%), 다중 솔버 벤치마크(6P 0.84 μm) 반영</td>
+              <td><a href="./PRD_v2.1.0.html">HTML</a> · <a href="./PRD_v2.1.0.md">MD</a></td>
+            </tr>
+            <tr>
+              <td><span class="badge">v2.0.0</span></td>
+              <td>2027-01-01</td>
+              <td>차세대 Major 확장안: 자유곡면, 편광·다층 박막 3D 추적, 공차 민감도·As-Built MTF, Phase 6–9 로드맵</td>
+              <td><a href="./PRD_v2.0.0.html">HTML</a> · <a href="./PRD_v2.0.0.md">MD</a></td>
+            </tr>
+            <tr>
+              <td><span class="badge">v1.2.0</span></td>
+              <td>2026-12-31</td>
+              <td>Phase 4 AI/ML 최적화 엔진 구현 및 검증 (L2O-DLS, CVAE, FFT MTF, Hybrid Pipeline)</td>
+              <td><a href="./PRD_v1.2.0.html">HTML</a> · <a href="./PRD_v1.2.0.md">MD</a></td>
+            </tr>
+            <tr>
+              <td><span class="badge">v1.1.0</span></td>
+              <td>2026-12-27</td>
+              <td>Phase 1~3 실측 결과(Forward-Mode AD+IFT, SVD KKT-DLS Maratos 보정, 3대 역공학 코사인 0.9975~1.0000) 반영</td>
+              <td><a href="./PRD_v1.1.0.html">HTML</a> · <a href="./PRD_v1.1.0.md">MD</a></td>
+            </tr>
+            <tr>
+              <td><span class="badge">v1.0.0</span></td>
+              <td>2026-12-27</td>
+              <td>초기 PRD 제정 (Baseline)</td>
+              <td><a href="./PRD_v1.0.0.html">HTML</a> · <a href="./PRD_v1.0.0.md">MD</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <footer class="footer">
+        <span>Optical Design AI Optimization · PRD v2.1.0</span>
+        <span><a href="../index.html">← 전체 문서 이력 허브로 돌아가기</a></span>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>

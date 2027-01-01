@@ -15,9 +15,9 @@
       </div>
       <nav class="nav-links">
         <a href="../index.html">문서 허브</a>
-        <a href="../prd/PRD_v2.0.0.html">PRD v2.0.0</a>
+        <a href="../prd/PRD_v2.1.0.html">PRD v2.1.0</a>
         <a href="../reports/benchmark_v1.0.0.html">종합 벤치마크 v1.0.0</a>
-        <a href="../roadmap/ROADMAP_v1.0.0.html">개발 로드맵</a>
+        <a href="../discussions/discussion_v1.2.0.html">논의 기록 v1.2.0</a>
       </nav>
     </div>
   </header>
@@ -28,10 +28,10 @@
         <div class="badge-row">
           <span class="badge primary">Daily Sync Log</span>
           <span class="badge accent">Date: 2027-01-01</span>
-          <span class="badge">Phase 5 Complete · PRD v2.0.0 Released</span>
+          <span class="badge">Phase 5 + Phase 3B Open-Source RE · PRD v2.1.0 Released</span>
         </div>
         <h1>2027-01-01 일일 동기화 리포트 (PC ↔ 모바일 공유)</h1>
-        <p><strong>Phase 5 종합 벤치마크 HTML 리포트</strong>(<a href="../reports/benchmark_v1.0.0.html"><code>benchmark_v1.0.0.html</code></a>), 상용 CODE V 교차 검증용 <code>.seq</code> 3종 내보내기, 그리고 차세대 확장안 <strong><code>PRD_v2.0.0</code></strong>(자유곡면 · 편광 · 공차 민감도/As-Built MTF) 발행을 완료했습니다.</p>
+        <p><strong>Phase 5 종합 벤치마크 HTML 리포트</strong>(<a href="../reports/benchmark_v1.0.0.html"><code>benchmark_v1.0.0.html</code></a>) 및 <strong><code>PRD_v2.0.0</code></strong> 발행에 이어, Windows PC 세션에서 <strong>Phase 3B 오픈소스 Optiland 0.7.0 KKT-DLS 역공학·감쇠유형 자동판별·NNLS Merit 가중치 복원·다중 솔버 벤치마크</strong> 및 <strong><code>PRD_v2.1.0</code></strong> 통합을 완료했습니다.</p>
       </section>
 
       <section class="card">
@@ -41,13 +41,14 @@
           <li><strong>재현 빌더 &amp; 스냅샷:</strong> <code>src/phase5_report_builder.py</code>, <code>data/reports/benchmark_v1.0.0_data.json</code></li>
           <li><strong>CODE V 교차 검증 <code>.seq</code> 3종:</strong> <code>mobile_6p_l2o_dls.seq</code> (RMS 2.83 μm, MTF@100=0.233), <code>mobile_6p_kkt_dls.seq</code> (RMS 3.70 μm), <code>cooke_60mm_hybrid_ai.seq</code> (RMS 15.75 μm)</li>
           <li><strong>차세대 PRD v2.0.0:</strong> <a href="../prd/PRD_v2.0.0.html"><code>PRD_v2.0.0.html</code></a> · <a href="../prd/PRD_v2.0.0.md"><code>PRD_v2.0.0.md</code></a> (Phase 6–9 자유곡면·편광·공차 민감도·Closed-Loop 검증 계획)</li>
+          <li><strong>Phase 3B 오픈소스 역공학 &amp; PRD v2.1.0:</strong> <code>optiland_trajectory_logger.py</code> (Optiland 0.7.0 KKT-DLS 화이트박스 로거 + SciPy TRF), <code>damping_identifier.py</code> (Additive/Multiplicative 자동 판별 마진 <strong>98.4%</strong>, KKT-Projected NNLS <code>WTF</code> 오차 <strong>5.19%</strong>), Mobile 6P 다중 솔버(Optiland Moré <strong>0.84 μm</strong>), <a href="../prd/PRD_v2.1.0.html"><code>PRD_v2.1.0.html</code></a> · <a href="../discussions/discussion_v1.2.0.html"><code>discussion_v1.2.0.html</code></a></li>
         </ul>
       </section>
 
       <section class="card">
         <h2>2. 검증 및 다음 액션</h2>
         <ul>
-          <li><strong>테스트:</strong> <code>pytest</code> 누적 <strong>30/30 PASS</strong> (<code>tests/test_phase5_report.py</code> 포함).</li>
+          <li><strong>테스트:</strong> <code>pytest</code> 누적 <strong>36/36 PASS</strong> (Phase 1–5 30개 + Phase 3B 오픈소스 역공학 6개).</li>
           <li><strong>Windows CODE V PC:</strong> <code>data/exports/mobile_6p_l2o_dls.seq</code> 교차 검증 및 실측 궤적 수집.</li>
           <li><strong>v2.0 개발 착수:</strong> Phase 6 자유곡면(XY Poly/Zernike/Forbes Q + 3D Tilt/Decenter) 엔진 구현.</li>
         </ul>

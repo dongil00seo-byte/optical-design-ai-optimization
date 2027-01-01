@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>논의 기록 v1.2.0 — Python 오픈소스 광선추적(Optiland·RayOptics·DeepLens) 및 DLS 역공학 실증</title>
+  <link rel="stylesheet" href="../assets/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span>Optical Design AI Optimization</span>
+        <span class="badge primary">Discussion v1.2.0</span>
+      </div>
+      <nav class="nav-links">
+        <a href="../index.html">문서 허브</a>
+        <a href="../prd/PRD_v2.1.0.html">PRD v2.1.0</a>
+        <a href="../roadmap/ROADMAP_v1.0.0.html">개발 로드맵</a>
+        <a href="./discussion_v1.2.0.html" class="active">논의 기록 v1.2.0</a>
+        <a href="./discussion_v1.1.0.html">v1.1.0</a>
+        <a href="./discussion_v1.0.0.html">v1.0.0</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <h3>v1.2.0 목차</h3>
+      <ul class="toc">
+        <li><a href="#ecosystem">1. Python 오픈소스 광선추적 생태계</a></li>
+        <li><a href="#whitebox">2. Optiland 화이트박스 vs. 블랙박스 발견</a></li>
+        <li><a href="#nnls-bug">3. NNLS 대칭 단체 제약 해결 교훈</a></li>
+        <li><a href="#benchmark">4. Mobile 6P 0.84 um 달성 원인 해부</a></li>
+        <li><a href="#next">5. 다음 단계 (Phase 4 연결)</a></li>
+      </ul>
+    </aside>
+
+    <main class="main">
+      <section class="hero">
+        <div class="badge-row">
+          <span class="badge primary">Discussion v1.2.0</span>
+          <span class="badge accent">Open-Source DLS Reverse Engineering Review</span>
+          <span class="badge">Date: 2026-12-31</span>
+        </div>
+        <h1>3차 기술 리뷰 기록: Python 오픈소스 광선추적 조사 &amp; Optiland KKT-DLS 역공학 실증</h1>
+        <p>CODE V 라이선스 없이 Python 오픈소스 생태계(<strong>Optiland 0.7.0</strong>, RayOptics, DeepLens, KrakenOS)를 활용해 실물 KKT-DLS를 역공학하고, 감쇠 구조 판별·NNLS Merit 가중치 복원·다중 솔버 벤치마크 과정에서 얻은 핵심 공학적 발견을 기록한 <code>v1.2.0</code> 아카이브입니다.</p>
+      </section>
+
+      <section class="card" id="ecosystem">
+        <h2>1. Python 오픈소스 광선추적 생태계 조사 결론</h2>
+        <ul>
+          <li><strong>Optiland 0.7.0 (1순위 채택):</strong> NumPy + PyTorch 듀얼 백엔드, 네이티브 <strong>Goldfarb-Idnani Dual Active-Set KKT-DLS(<code>method="dls"</code>)</strong>, Trust-Region Moré-Hebden Secular Equation, Second-Order Correction(SOC)을 내장하여 CODE V DLS의 가장 강력한 오픈소스 대체·역공학 검증 오라클임.</li>
+          <li><strong>RayOptics:</strong> CODE V <code>.seq</code> / Zemax <code>.zmx</code> 파싱과 고전 기하광학(<code>y-ybar</code>, 3차 수차) 분석에 강점.</li>
+          <li><strong>DeepLens / DiffOptics:</strong> PyTorch 미분 가능 광선추적 + Adjoint 역전파 기반 연산광학(렌즈+ISP 종단간 최적화) 특화.</li>
+          <li><strong>KrakenOS / pyOpTools / TorchOptics:</strong> 3D 벡터 비순차 추적 및 푸리에 파동광학 영역 보완.</li>
+        </ul>
+      </section>
+
+      <section class="card" id="whitebox">
+        <h2>2. Optiland 0.7.0 화이트박스 vs. 블랙박스 교차검증의 핵심 발견</h2>
+        <div class="callout">
+          <strong>핵심 발견 1 (무감쇠 Gauss-Newton 식별 한계):</strong> 4개 제약이 걸린 Cooke Triplet에서 Optiland 초기 신뢰영역 반경(<code>Delta = ‖D x‖ ≈ 44.8</code>)이 뉴턴 스텝보다 커서 <code>λ ≈ 10⁻¹²</code>(사실상 무감쇠)로 동작할 때는 <code>(JᵀJ + λD²)Δx ≈ (JᵀJ)Δx</code>가 되어 감쇠 행렬 <code>D</code>가 이론적으로 구별되지 않음. 반면 <code>EFL_eq</code> 단독 제약이나 <strong>Mobile 6P 54변수</strong>처럼 신뢰영역 감쇠가 활성화(<code>λ ~ 10⁻⁵..10⁻³</code>)되는 즉시 <code>DampingIdentifier</code>가 Additive(마진 <strong>98.4%</strong>, 코사인 <strong>0.9999</strong>, <code>λ</code> 오차 <strong>0.08%</strong>)와 Multiplicative(마진 <strong>64.7%</strong>, 코사인 <strong>0.9693</strong>)를 100% 정확 분리함.
+        </div>
+        <div class="callout">
+          <strong>핵심 발견 2 (샌드박스 Numba 캐시 지연 해결):</strong> Optiland 0.7.0 임포트 시 Numba가 읽기 전용 <code>site-packages</code>에 캐시 파일을 생성하려다 <code>tempfile._mkstemp_inner</code> 재시도로 멈추는 현상을 <code>faulthandler</code>로 규명. 지연 임포트 직전 <code>NUMBA_CACHE_DIR</code>·<code>MPLCONFIGDIR</code>을 쓰기 가능한 임시 디렉터리로 자동 설정하여 <strong>4.1초 내 안정 임포트</strong>를 달성.
+        </div>
+      </section>
+
+      <section class="card" id="nnls-bug">
+        <h2>3. KKT 영공간 투영 NNLS 미지 Merit 가중치 복원 교훈</h2>
+        <ul>
+          <li><strong>함정 1 (가짜 Step-Halving 나누기):</strong> 균일 가중치(오차 큰 모델)로 먼저 추정한 <code>αₜ ≈ 0.05</code>로 <code>Δx_obs</code>를 나누자 <code>Δx_eff</code>가 20배 폭주해 NNLS가 붕괴함 → 가중치 복원 단계에서는 <code>α = 1.0</code> 고정으로 해결.</li>
+          <li><strong>함정 2 (Group-0 고정 편향):</strong> On-axis 필드(<code>0°</code>)는 수차가 가장 작고 실제 가중치도 최소(<code>1:3:6</code>)여서 <code>w₀ = 1</code>로 고정하자 우변 벡터 <code>-C[:,0]</code>이 0에 수렴해 <code>nnls</code>가 영벡터로 붕괴함.</li>
+          <li><strong>해결 (대칭 단체 제약 <code>∑w_g = G</code>):</strong> 모든 그룹에 대칭적인 <code>∑w_g = G</code> 앵커 행을 추가한 볼록 NNLS + 명시적 로그 심플렉스 보정으로 <strong><code>WTF = 1:3:6</code>을 <code>0.309 : 0.947 : 1.744</code>(최대 오차 5.19%, 코사인 0.320 → 0.982)</strong>로, <strong><code>WTW = 4:1:1.5</code>를 최대 오차 12.38%</strong>로 정확 복원함.</li>
+        </ul>
+      </section>
+
+      <section class="card" id="benchmark">
+        <h2>4. Mobile 6P 54변수 벤치마크 해부: 왜 Optiland <code>jac</code>이 <code>0.84 um</code>을 달성했는가?</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>최적화기 (Mobile 6P, 54변수)</th>
+              <th>Final RMS Spot</th>
+              <th>Final Merit</th>
+              <th>등식 오차 (EFL)</th>
+              <th>핵심 알고리즘 특성</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Optiland DLS (<code>x_scale="jac"</code>)</strong></td>
+              <td><span class="badge accent">0.84 um</span></td>
+              <td><code>3.642e-07</code></td>
+              <td><code>1.41e-08</code></td>
+              <td>Moré 단조 스케일링 + Trust-Region Secular Eq. + Goldfarb-Idnani QP + SOC</td>
+            </tr>
+            <tr>
+              <td>SciPy TRF (<code>x_scale="jac"</code>)</td>
+              <td>1.67 um</td>
+              <td><code>1.475e-06</code></td>
+              <td><code>3.79e-06</code></td>
+              <td>Moré 스케일링 + Trust-Region (페널티 제약으로 EFL 정밀도 열세)</td>
+            </tr>
+            <tr>
+              <td>CODE V KKT-DLS (Ours Phase 2)</td>
+              <td>3.70 um</td>
+              <td><code>7.507e-06</code></td>
+              <td><strong><code>8.62e-11</code></strong></td>
+              <td>SVD Range-Nullspace KKT + 승법 λ 스케줄 (고정 배율 λ 변화 속도 한계)</td>
+            </tr>
+            <tr>
+              <td>Optiland DLS (<code>x_scale=1.0</code>)</td>
+              <td>7.88 um</td>
+              <td><code>3.277e-05</code></td>
+              <td><code>4.32e-11</code></td>
+              <td>등방성 Additive 감쇠가 10차 비구면(<code>A10 ~ 10⁻⁷</code>) 스케일을 압살함 (9.4x 열세)</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="card" id="next">
+        <h2>5. 다음 단계 합의안</h2>
+        <ul>
+          <li><strong>Phase 4-A (L2O Neural Damping):</strong> Optiland DLS · SciPy TRF · 자체 KKT-DLS 다중 궤적 데이터셋을 결합해 신뢰영역 반경 + 변수군 차등 감쇠를 예측하는 메타 최적화기 구축.</li>
+          <li><strong>Phase 2/4 솔버 업그레이드 옵션:</strong> 자체 <code>CodeVDLSOptimizer</code>에도 Optiland에서 검증된 <strong>Second-Order Correction(SOC)</strong>과 <strong>Secular Equation Trust-Region</strong>을 통합하면 <code>0.84 um</code> 이하의 초고정밀 KKT-DLS 달성 가능.</li>
+        </ul>
+      </section>
+
+      <footer class="footer">
+        <span>Optical Design AI Optimization · Discussion v1.2.0</span>
+        <span><a href="../index.html">← 전체 문서 이력 허브로 돌아가기</a></span>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>
